@@ -11,8 +11,6 @@ import { createRenderer, type Renderer, type Spot } from "./renderer";
 const IGNITION_MS = 2600;
 const SPOT_LIFE_MS = 1300;
 const PATIENCE_MS = 6000;
-/** Matches the top padding of .stage. */
-const STAGE_TOP = 88;
 
 const approach = (from: number, to: number, rate: number, dt: number) =>
   from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -71,11 +69,12 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
     // curve. Small windows, zoomed text and long summaries get a plain list.
     const head = experience.querySelector<HTMLElement>("[data-stage-head]")!;
     const tallest = Math.max(0, ...jobs.map((el) => el.offsetHeight));
-    const room = vh - STAGE_TOP - head.offsetHeight - (curve?.offsetHeight ?? 0) - 58;
-    const list = tallest + 24 > room;
+    const title = head.offsetTop + head.offsetHeight;
+    const footer = (curve?.offsetHeight ?? 0) + 58;
+    const list = tallest + 24 > vh - title - footer;
     experience.toggleAttribute("data-list", list);
     landings.forEach((el, i) => {
-      if (list) el.style.top = `${pageTop(jobs[i]) - pageTop(experience) - STAGE_TOP}px`;
+      if (list) el.style.top = `${pageTop(jobs[i]) - pageTop(experience) - head.offsetTop}px`;
       else el.style.top = el.dataset.landing!;
     });
 
@@ -87,9 +86,14 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
       work: top("work"),
       contact: top("contact"),
     };
-    layout = { ...tops, ...pinned(tops, jobs.length) };
+    // Where the smallest type starts, under the tallest company name.
+    const details = Math.max(0, ...jobs.map((el) => el.offsetHeight - el.querySelector("h3")!.offsetHeight));
+    const clear: [number, number] = [title + 10, vh - footer - 48 - details];
+    const [first] = links;
+    const menu: [number, number] = [first.offsetLeft, first.offsetTop + first.offsetHeight];
+    layout = { ...tops, ...pinned(tops, jobs.length), clear, menu };
     if (list) {
-      layout.jobs = jobs.map((el) => pageTop(el) - vh * 0.6);
+      layout.jobs = jobs.map((el) => pageTop(el) - vh * 0.4);
       layout.dive = [tops.work - vh * 1.2, tops.work - vh * 0.3];
     }
     dirty = true;
@@ -121,7 +125,8 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
       () => {
         const heading = jobs[i].querySelector<HTMLElement>("h3")!;
         heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
+        // Following the link clears the focus, so this has to come after it.
+        setTimeout(() => heading.focus({ preventScroll: true }));
       },
       { signal: events.signal },
     ),
@@ -170,7 +175,7 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
   }, listen);
 
   // ---- State mirrored into the page ----------------------------------------
-  const lit = { job: -1, section: "", header: "", key: "" };
+  const lit = { job: -1, section: "", header: "", dive: -1, key: "" };
   let ignition = calm || window.scrollY > 40 ? 1 : 0;
 
   function paint(scene: Scene) {
@@ -188,15 +193,26 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
           : a.removeAttribute("aria-current"),
       );
     }
-    // The header steps aside for long text. Coming back up through the
-    // projects it returns on a solid strip, so nothing shows through it.
-    let header = "here";
-    if (scene.section === "about" && window.scrollY > layout.about + 40) header = "away";
-    if (scene.section === "work") {
-      const covered = scene.star.r > Math.hypot(layout.vw, layout.vh);
-      header = downward ? "away" : covered ? "strip" : "here";
-    }
+    // The header shows while the frame under it holds still, and steps aside
+    // while type scrolls through it. Coming back up through the projects it
+    // returns on a solid strip.
+    const y = window.scrollY;
+    const { vh, about, work, contact, dive } = layout;
+    const list = experience.hasAttribute("data-list");
+    const still =
+      y < vh * 0.22 ||
+      Math.abs(y - about) < vh * 0.05 ||
+      Math.abs(y - work) < vh * 0.04 ||
+      (list ? Math.abs(y - layout.experience) < vh * 0.05 : y > layout.experience - 4 && y < dive[1] - vh * 0.1) ||
+      y > contact - vh * 0.3;
+    const covered = scene.star.r > Math.hypot(layout.vw, vh);
+    const header = still ? "here" : scene.section === "work" && covered && !downward ? "strip" : "away";
     if (header !== lit.header) lit.header = html.dataset.header = header;
+    if (scene.dive !== lit.dive) {
+      lit.dive = scene.dive;
+      experience.style.setProperty("--dive", scene.dive.toFixed(3));
+      experience.toggleAttribute("data-cleared", scene.dive > 0.4);
+    }
     if (curve && scene.section === "experience") {
       curve.style.setProperty("--x", `${(curveX(career, scene.month) / CURVE_W) * 100}%`);
       curve.style.setProperty("--y", `${(curveY(career, scene.month) / CURVE_H) * 100}%`);
@@ -241,8 +257,9 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
     star.x -= lean.x * 9;
     star.y -= lean.y * 7;
     if (scene.section === "contact") {
-      body.x += lean.x * star.r * 0.062;
-      body.y += lean.y * star.r * 0.062;
+      // Small enough that totality stays total wherever the cursor rests.
+      body.x += lean.x * star.r * 0.026;
+      body.y += lean.y * star.r * 0.026;
     } else {
       body.x -= lean.x * 24;
       body.y -= lean.y * 18;

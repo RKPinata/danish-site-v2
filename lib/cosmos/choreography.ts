@@ -19,6 +19,10 @@ export type Layout = {
   jobs: number[];
   dive: [number, number];
   eclipse: [number, number];
+  /** Free height between the section title and the text below the company name. */
+  clear: [number, number];
+  /** Bottom left corner of the menu. */
+  menu: [number, number];
 };
 
 export type Circle = { x: number; y: number; r: number };
@@ -63,6 +67,11 @@ function poses(l: Layout) {
   const { vw, vh } = l;
   const tall = vw < vh * 0.85;
   const cover = Math.hypot(vw, vh);
+  // On a phone the star has to fit between the title and the job's details.
+  const [clearTop, clearBottom] = l.clear;
+  // On a wide screen it stays a little way off the menu.
+  const offMenu = Math.hypot(l.menu[0] - vw * 0.63, l.menu[1] - vh * 0.47) - 20;
+  const room = Math.max(70, Math.min(vw * 0.44, vh * 0.25, (clearBottom - clearTop) / 2));
   return {
     hero: tall
       ? { x: vw * 0.5, y: vh * 0.43, r: Math.min(vw * 0.43, vh * 0.3), surface: 1, glow: 1 }
@@ -71,14 +80,14 @@ function poses(l: Layout) {
       ? { x: vw * 0.98, y: vh * 0.3, r: vw * 0.6, surface: 1, glow: 0.8 }
       : { x: vw * 0.86, y: vh * 0.52, r: Math.min(vh * 0.62, vw * 0.4), surface: 1, glow: 0.9 },
     experience: tall
-      ? { x: vw * 0.5, y: vh * 0.36, r: Math.min(vw * 0.44, vh * 0.25), surface: 1, glow: 0.9 }
-      : { x: vw * 0.64, y: vh * 0.47, r: Math.min(vh * 0.49, vw * 0.33), surface: 1, glow: 0.9 },
+      ? { x: vw * 0.5, y: Math.max(clearTop + room, Math.min(vh * 0.36, clearBottom - room)), r: room, surface: 1, glow: 0.9 }
+      : { x: vw * 0.63, y: vh * 0.47, r: Math.min(vh * 0.44, vw * 0.33, offMenu), surface: 1, glow: 0.9 },
     inside: { x: vw * 0.5, y: vh * 0.5, r: cover * 1.7, surface: 0.35, glow: 0.8 },
     eclipse: {
       x: vw * 0.5,
       y: vh * 0.46,
       r: Math.min(vh * 0.33, vw * 0.42),
-      surface: 0.8,
+      surface: 0.42,
       glow: 0.8,
     },
   } satisfies Record<string, Pose>;
@@ -106,6 +115,12 @@ export function direct(l: Layout, career: Career, scroll: number): Scene {
     const leave = clamp((scroll - (l.contact - vh)) / vh);
     pose = mixPose(inside, p.eclipse, smoother(leave));
   }
+
+  // The surface calms down while the smaller About text passes over it.
+  const reading =
+    smooth(l.about, l.about + vh * 0.3, scroll) *
+    (1 - smooth(l.experience - vh * 0.6, l.experience - vh * 0.1, scroll));
+  pose.surface *= 1 - 0.58 * reading;
 
   let job = 0;
   while (job < jobs.length - 1 && scroll >= starts[job + 1]) job++;

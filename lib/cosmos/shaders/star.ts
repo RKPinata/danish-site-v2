@@ -349,6 +349,8 @@ vec3 starSurface(vec2 p, float radius) {
   i = mix(0.62, i, mix(0.5, 1.0, uSurface));
 
   vec3 col = starRamp(i);
+  // Small text sits on the calm views, so the white loops go out there.
+  white *= smoothstep(0.45, 0.9, uSurface);
   // Straight from red to white, so there is no pink on the way.
   return mix(col, uCore * 1.2, smoothstep(0.15, 0.95, white));
 }

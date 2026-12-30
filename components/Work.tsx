@@ -13,16 +13,14 @@ export function Work() {
         {projects.map(({ title, description, tech, url }) => (
           <li key={title} className="project">
             <h3>{url ? <OutLink href={url}>{title}</OutLink> : <Flip>{title}</Flip>}</h3>
-            <div>
-              <p>
-                <Flip>{description}</Flip>
+            <p className="summary">
+              <Flip>{description}</Flip>
+            </p>
+            {tech.length > 0 && (
+              <p className="tech">
+                <Flip>{tech.join(", ")}</Flip>
               </p>
-              {tech.length > 0 && (
-                <p className="tech">
-                  <Flip>{tech.join(", ")}</Flip>
-                </p>
-              )}
-            </div>
+            )}
           </li>
         ))}
       </ul>

@@ -1,5 +1,5 @@
 import { profile } from "@/content/site";
-import { fit } from "@/lib/display";
+import { fit, flush } from "@/lib/display";
 import { Flip } from "./Flip";
 import { Icon } from "./Icon";
 
@@ -18,7 +18,9 @@ export function Hero({ company }: { company?: string }) {
       >
         <Flip>
           {rows.map((row, i) => (
-            <span key={i}>{row}</span>
+            <span key={i} style={flush(row)}>
+              {row}
+            </span>
           ))}
         </Flip>
       </h1>
