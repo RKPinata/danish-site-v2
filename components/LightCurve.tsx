@@ -15,7 +15,7 @@ export function LightCurve({ career }: { career: Career }) {
           </svg>
           <i className="curve-cursor" />
           {curveYears(career).map(({ year, x }) => (
-            <span key={year} className="curve-year" style={{ left: `${x}%` }}>
+            <span key={year} className="curve-year" style={{ left: `clamp(17px, ${x}%, calc(100% - 17px))` }}>
               {year}
             </span>
           ))}

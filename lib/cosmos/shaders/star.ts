@@ -326,7 +326,8 @@ vec3 starSurface(vec2 p, float radius) {
     white *= 1.0 - dark;
 
     // The sphere turns away into darkness, then ends in a thin bright line.
-    far *= 1.12 - 0.20 * turn - 1.2 * turn * turn * turn;
+    // Any darker and black letters get lost where they cross the edge.
+    far *= 1.12 - 0.20 * turn - 0.52 * turn * turn * turn;
     far += 0.9 * exp(-(1.0 - sqrt(r2)) * css / 1.5);
   }
 
@@ -348,6 +349,8 @@ vec3 starSurface(vec2 p, float radius) {
   i = mix(0.62, i, mix(0.5, 1.0, uSurface));
 
   vec3 col = starRamp(i);
+  // Small text sits on the calm views, so the white loops go out there.
+  white *= smoothstep(0.45, 0.9, uSurface);
   // Straight from red to white, so there is no pink on the way.
   return mix(col, uCore * 1.2, smoothstep(0.15, 0.95, white));
 }
