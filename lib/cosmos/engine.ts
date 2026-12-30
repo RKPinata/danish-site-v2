@@ -301,7 +301,7 @@ export function startCosmos(stage: HTMLElement, career: Career): () => void {
     const nowhere = { x: -1e4, y: -1e4, r: 1 };
     flips.update(waiting ? nowhere : scene.star, [
       ...(scene.body.alpha ? [scene.body] : []),
-      ...(live && spot.r > 4 ? [{ x: spot.x, y: spot.y, r: spot.r * 1.15 }] : []),
+      ...(live && spot.r > 4 ? [{ x: spot.x, y: spot.y, r: spot.r * 1.2 }] : []),
     ]);
 
     if (waiting) return;

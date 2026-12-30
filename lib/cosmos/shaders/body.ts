@@ -361,7 +361,7 @@ PlSkin plIce(vec3 m, float seed) {
   // The cracks are warm underneath, which is all that shows of them at night.
   k.glow = uHot * ink * ink * 0.06;
   k.slope = slope;
-  k.wet = 0.12;
+  k.wet = 0.0;
   k.grain = 1.0 / plSize;
   return k;
 }
@@ -509,7 +509,8 @@ vec4 drawBody(vec2 frag) {
     // brighter and the change of colour would show as pink.
     vec3 sun = KEY * mix(vec3(1.0, 0.80, 0.79), vec3(1.0), smoothstep(0.0, 0.30, day));
     sun = mix(sun, uHot * 1.4, air * smoothstep(0.030, 0.0, day));
-    vec3 ember = uHot * plBump((d0 + 0.5 * soft + 0.03) / 0.075) * 0.034 * air * dawn;
+    float past = d0 + 0.5 * soft + 0.03;
+    vec3 ember = uHot * plBump(past / (past > 0.0 ? 0.070 : 0.150)) * 0.030 * air * dawn;
     vec3 c = plInk(s.tone, s.grain) * (sun * day + fill + ember);
     c += s.glow;
 
@@ -520,8 +521,8 @@ vec4 drawBody(vec2 frag) {
       float d2 = dot(D, D), a = dot(D, along);
       // The star in black water: a red pool drawn out towards it, with a small white heart. The heart is
       // either full white or absent, because a dimmed one is pink.
-      float pool = exp(-13.0 * max(d2 - 0.55 * a * a / max(dot(along, along), 0.001), 0.0));
-      c += uHot * s.wet * day * pool * 0.50;
+      float pool = exp(-18.0 * max(d2 - 0.55 * a * a / max(dot(along, along), 0.001), 0.0));
+      c += uHot * s.wet * day * pool * 0.42;
       float heart = max(0.034, 1.2 * px);
       c = mix(c, uCore * 1.3, smoothstep(heart + 1.2 * px, heart, sqrt(d2)) * smoothstep(0.30, 0.42, day * s.wet * s.wet));
     }
@@ -579,8 +580,8 @@ vec4 drawBody(vec2 frag) {
         over = mix(over, smoothstep(1.05, 0.45, off), disc);
         float refl = ring.x * mix(0.62, 1.0, smoothstep(-0.12, 0.12, Le.y));
         float trans = 4.0 * ring.y * (1.0 - ring.y);
-        // The faint inner ring and the stray thread are red dust.
-        float dust = max(smoothstep(1.535, 1.515, r), smoothstep(2.285, 2.295, r));
+        // The faint inner ring and the stray thread are red dust, but only a grey veil in front of bone.
+        float dust = max(smoothstep(1.535, 1.515, r), smoothstep(2.285, 2.295, r)) * dark;
         vec3 rc = mix(mix(uBodyMid, uBodyHigh, ring.x), uHot, dust);
         rc = plInk(rc * KEY * refl * mix(1.0, 0.012, over) * (1.0 - 0.94 * shadow) + uHot * trans * 0.015, 0.01);
         float a = sat(ring.y * mix(0.96, 1.12, over));

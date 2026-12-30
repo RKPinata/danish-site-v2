@@ -326,7 +326,8 @@ vec3 starSurface(vec2 p, float radius) {
     white *= 1.0 - dark;
 
     // The sphere turns away into darkness, then ends in a thin bright line.
-    far *= 1.12 - 0.20 * turn - 1.2 * turn * turn * turn;
+    // Any darker and black letters get lost where they cross the edge.
+    far *= 1.12 - 0.20 * turn - 0.52 * turn * turn * turn;
     far += 0.9 * exp(-(1.0 - sqrt(r2)) * css / 1.5);
   }
 
