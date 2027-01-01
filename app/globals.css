@@ -84,43 +84,6 @@ body.custom-cursor-active * {
   }
 }
 
-/* HUD launch button animations */
-@keyframes hud-rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes hud-scan {
-  0% {
-    transform: translateY(0);
-    opacity: 0.3;
-  }
-  10% {
-    opacity: 0.8;
-  }
-  90% {
-    opacity: 0.8;
-  }
-  100% {
-    transform: translateY(112px);
-    opacity: 0.3;
-  }
-}
-
-@keyframes hud-pulse {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
 .glow-text {
   text-shadow:
     0 0 20px rgba(255, 51, 51, 0.4),
@@ -184,20 +147,6 @@ body.custom-cursor-active * {
   backdrop-filter: blur(12px);
 }
 
-/* HUD launch button animation classes */
-.hud-rotate {
-  animation: hud-rotate 20s linear infinite;
-  transform-origin: center;
-}
-
-.hud-scan {
-  animation: hud-scan 3s ease-in-out infinite;
-}
-
-.hud-pulse {
-  animation: hud-pulse 2s ease-in-out infinite;
-}
-
 @keyframes grain-drift {
   0% {
     transform: translate(0, 0);
@@ -216,53 +165,182 @@ body.custom-cursor-active * {
   }
 }
 
-/* Boot sequence loading screen */
-@keyframes boot-ring-pulse {
-  0%, 100% {
-    box-shadow: 0 0 8px rgba(255, 51, 51, 0.2), inset 0 0 8px rgba(255, 51, 51, 0.1);
-    opacity: 0.3;
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(255, 51, 51, 0.4), inset 0 0 16px rgba(255, 51, 51, 0.2);
-    opacity: 0.6;
-  }
-}
-
+/* Boot readout, shown over the cockpit as it wakes up */
 @keyframes boot-line-in {
   0% {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
-  60% {
-    opacity: 0.8;
+  30% {
+    opacity: 1;
+    transform: translateY(0);
+    color: #fff;
   }
   100% {
-    opacity: 0.7;
-    transform: translateY(0);
+    opacity: 0.85;
   }
 }
 
-.boot-ring {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 51, 51, 0.25);
-  animation: boot-ring-pulse 2s ease-in-out infinite;
+@keyframes boot-wait {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.boot-readout {
+  color: #ff8577;
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
+  letter-spacing: 0.18em;
+  line-height: 2;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 0 12px rgba(255, 51, 51, 0.7),
+    0 0 4px #000;
+  padding: 1.5rem 4rem;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), transparent);
 }
 
 .boot-line {
   opacity: 0;
-  animation: boot-line-in 0.4s ease-out forwards;
+  animation: boot-line-in 0.7s ease-out forwards;
 }
 
-.boot-pulse {
-  animation: hud-pulse 1.5s ease-in-out infinite;
+.boot-wait {
+  animation: boot-wait 1.6s ease-in-out infinite;
 }
 
-.launch-button-hud:hover .hud-rotate {
-  animation-duration: 12s;
+/* The sun's light at the end of the launch. --reach 0..1 spreads it from the centre to past the corners. */
+.arrival-light {
+  --reach: 0;
+  visibility: hidden;
+  background: radial-gradient(
+    circle at 50% 46%,
+    #fffdf9 calc(var(--reach) * 68vmax),
+    #ffe3cf calc(var(--reach) * 80vmax),
+    rgba(255, 138, 104, 0.9) calc(var(--reach) * 96vmax),
+    rgba(214, 28, 28, 0.6) calc(3vmax + var(--reach) * 116vmax),
+    rgba(120, 6, 10, 0.25) calc(14vmax + var(--reach) * 128vmax),
+    rgba(90, 4, 8, 0) calc(30vmax + var(--reach) * 140vmax)
+  );
 }
 
-.launch-button-hud:hover .hud-pulse {
-  animation-duration: 1.2s;
+@keyframes scroll-cue {
+  50% {
+    opacity: 1;
+    transform: translateY(7px);
+  }
+}
+
+.scroll-cue {
+  opacity: 0.45;
+  animation: scroll-cue 2.2s ease-in-out infinite;
+}
+
+/* LAUNCH control */
+@keyframes launch-run {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes launch-breathe {
+  50% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes launch-chevron {
+  50% {
+    transform: translateX(var(--chevron-shift));
+  }
+}
+
+.launch-button {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  outline: none;
+  filter: drop-shadow(0 0 14px rgba(255, 51, 51, 0.45));
+  clip-path: none;
+}
+
+.launch-focus {
+  stroke: #fff;
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.launch-button:focus-visible .launch-focus {
+  opacity: 1;
+}
+
+.launch-runner {
+  stroke: #ff5a4a;
+  stroke-width: 3;
+  stroke-dasharray: 14 26;
+  animation: launch-run 9s linear infinite;
+}
+
+.launch-fill {
+  opacity: 0.14;
+  animation: launch-breathe 2.6s ease-in-out infinite;
+  transition: opacity 0.2s;
+}
+
+.launch-ink {
+  stroke: #ff6a5c;
+  transition: stroke 0.2s;
+}
+
+.launch-chevron-left,
+.launch-chevron-right {
+  --chevron-shift: 7px;
+  animation: launch-chevron 1.3s ease-in-out infinite;
+}
+
+.launch-chevron-right {
+  --chevron-shift: -7px;
+}
+
+.launch-label {
+  fill: #fff1ee;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  transition: fill 0.2s;
+}
+
+/* Lit: the face floods with light and the lettering turns dark */
+.launch-button:is(:hover, :focus-visible, :disabled, .is-nudged) .launch-fill {
+  animation: none;
+  opacity: 1;
+}
+
+.launch-button:is(:hover, :focus-visible, :disabled, .is-nudged) .launch-label {
+  fill: #1a0303;
+}
+
+.launch-button:is(:hover, :focus-visible, :disabled, .is-nudged) .launch-ink {
+  stroke: #1a0303;
+}
+
+.launch-button.is-nudged :is(.launch-chevron-left, .launch-chevron-right) {
+  animation-duration: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue,
+  .boot-line,
+  .boot-wait,
+  .launch-runner,
+  .launch-fill,
+  .launch-chevron-left,
+  .launch-chevron-right {
+    animation-name: none;
+  }
+  .boot-line {
+    opacity: 0.85;
+  }
 }

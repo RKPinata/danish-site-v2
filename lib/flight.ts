@@ -14,4 +14,6 @@ export const flight = {
   flash: 0,
   /** Ship presence. 1 = seated in the cockpit, 0 = ship out of view while reading content. */
   ship: 1,
+  /** Page text is over the sky. 0 = hero or title, 1 = reading the sections. */
+  reading: 0,
 };

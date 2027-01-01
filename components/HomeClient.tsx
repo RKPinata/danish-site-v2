@@ -29,7 +29,7 @@ export function HomeClient() {
       <CustomCursor />
       <Navigation activeIndex={activeIndex} onNavigate={handleNavigate} />
       <main className="pb-20 md:pb-0 w-full max-w-full overflow-x-hidden">
-        <Hero />
+        <Hero lenisRef={lenisRef} />
         <About />
         <Projects />
         <Contact />
