@@ -23,9 +23,6 @@ const FLASH_FADE = 1100;
 const SLOW_DOWN = 1500;
 const LAUNCH_END = ARRIVE + SLOW_DOWN;
 
-/** Launch without warp: fade to black, move, fade back. */
-const FADE_MS = 260;
-
 /** A fast scroll stretches the stars a little, so you feel you are still flying. */
 const SCROLL_WARP_MAX = 0.16;
 
@@ -37,7 +34,7 @@ const SCROLL_KEYS = new Set([" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", 
 
 type Options = {
   heroRef: RefObject<HTMLElement | null>;
-  /** Full-screen layer that carries the arrival light (or the fade of a launch without warp). */
+  /** Full-screen layer that carries the arrival light. */
   lightRef: RefObject<HTMLDivElement | null>;
   lenisRef: RefObject<Lenis | null>;
   ready: boolean;
@@ -61,17 +58,11 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     setPhase(next);
   }, []);
 
-  const gentleRef = useRef(false);
 
-  /** The full warp plays for everyone who presses LAUNCH. `gentle` is the short fade, for those who choose it. */
-  const launch = useCallback(
-    (gentle = false) => {
-      if (phaseRef.current !== "parked") return;
-      gentleRef.current = gentle;
-      enter("launch");
-    },
-    [enter]
-  );
+  /** The full warp plays for everyone who presses LAUNCH, whatever their motion setting. */
+  const launch = useCallback(() => {
+    if (phaseRef.current === "parked") enter("launch");
+  }, [enter]);
 
   useEffect(() => {
     if (!ready) return;
@@ -81,17 +72,13 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     let wasCalm = false;
     let scrollWarp = 0;
 
-    /** `reach` is how far the light spreads from the sun. Without it the layer is a plain black fade. */
-    const light = (opacity: number, reach?: number) => {
+    /** `reach` is how far the light spreads from the sun. */
+    const light = (opacity: number, reach: number) => {
       const el = lightRef.current;
       if (!el) return;
       el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
       el.style.opacity = opacity.toFixed(3);
-      if (reach === undefined) el.style.background = "#000";
-      else {
-        el.style.background = "";
-        el.style.setProperty("--reach", reach.toFixed(3));
-      }
+      el.style.setProperty("--reach", reach.toFixed(3));
     };
 
     const arrive = () => {
@@ -107,12 +94,6 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     };
 
     const runLaunch = (t: number) => {
-      if (gentleRef.current) {
-        if (t >= FADE_MS && !arrived) arrive();
-        light(t < FADE_MS ? t / FADE_MS : 1 - span(t, FADE_MS * 1.4, FADE_MS * 2.6));
-        if (t >= FADE_MS * 2.6) enter("cruise");
-        return;
-      }
       if (t >= ARRIVE && !arrived) arrive();
       const slowing = (1 - span(t, ARRIVE, LAUNCH_END)) ** 3;
       flight.thrust = t < ARRIVE ? smooth(span(t, 0, SPOOL_MS)) : slowing;
