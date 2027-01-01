@@ -23,7 +23,7 @@ const FLASH_FADE = 1100;
 const SLOW_DOWN = 1500;
 const LAUNCH_END = ARRIVE + SLOW_DOWN;
 
-/** Reduced motion: fade to black, move, fade back. */
+/** Launch without warp: fade to black, move, fade back. */
 const FADE_MS = 260;
 
 /** A fast scroll stretches the stars a little, so you feel you are still flying. */
@@ -37,7 +37,7 @@ const SCROLL_KEYS = new Set([" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", 
 
 type Options = {
   heroRef: RefObject<HTMLElement | null>;
-  /** Full-screen layer that carries the arrival light (or the reduced-motion fade). */
+  /** Full-screen layer that carries the arrival light (or the fade of a launch without warp). */
   lightRef: RefObject<HTMLDivElement | null>;
   lenisRef: RefObject<Lenis | null>;
   ready: boolean;
@@ -61,13 +61,13 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     setPhase(next);
   }, []);
 
-  const fullMotionRef = useRef(false);
+  const gentleRef = useRef(false);
 
-  /** `fullMotion` plays the whole warp for someone who asked for it, whatever their motion setting. */
+  /** The full warp plays for everyone who presses LAUNCH. `gentle` is the short fade, for those who choose it. */
   const launch = useCallback(
-    (fullMotion = false) => {
+    (gentle = false) => {
       if (phaseRef.current !== "parked") return;
-      fullMotionRef.current = fullMotion;
+      gentleRef.current = gentle;
       enter("launch");
     },
     [enter]
@@ -107,7 +107,7 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     };
 
     const runLaunch = (t: number) => {
-      if (reducedMotion.matches && !fullMotionRef.current) {
+      if (gentleRef.current) {
         if (t >= FADE_MS && !arrived) arrive();
         light(t < FADE_MS ? t / FADE_MS : 1 - span(t, FADE_MS * 1.4, FADE_MS * 2.6));
         if (t >= FADE_MS * 2.6) enter("cruise");

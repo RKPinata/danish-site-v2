@@ -57,8 +57,8 @@ Only colours above 1.0 glow (bloom threshold), which keeps the screen text sharp
   zero, and never call `smoothstep(high, low, x)`. `PictureGuard.tsx` filters what slips through.
 - `Scene.tsx` also checks its own picture, and restarts after a lost graphics context.
   Its `data-picture` attribute says what it had to give up.
-- With the Reduce Motion setting on, LAUNCH is a short fade by design. A "LAUNCH WITH FULL
-  WARP" option then appears for anyone who wants the whole flight.
+- LAUNCH always plays the full warp, even with the Reduce Motion setting on (owner's decision).
+  With it on, a quiet "LAUNCH WITHOUT WARP" option appears as well.
 - iPhones show a popup before sharing tilt. Only the "TILT TO LOOK" control may ask for it,
   never LAUNCH, or the popup covers the flight.
 

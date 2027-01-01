@@ -77,9 +77,9 @@ export function Hero({ lenisRef }: HeroProps) {
     onArrive: handleArrive,
   });
 
-  const handleLaunch = (fullMotion: boolean) => {
+  const handleLaunch = (gentle: boolean) => {
     setArrived(false);
-    launch(fullMotion);
+    launch(gentle);
   };
 
   // Also shown while loading, so the name is there without JavaScript or WebGL
@@ -112,7 +112,7 @@ export function Hero({ lenisRef }: HeroProps) {
             >
               {reducedMotion && (
                 <button type="button" className="cockpit-option" onClick={() => handleLaunch(true)}>
-                  LAUNCH WITH FULL WARP
+                  LAUNCH WITHOUT WARP
                 </button>
               )}
               {tiltOffer && (
