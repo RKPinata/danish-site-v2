@@ -106,7 +106,7 @@ export function Hero({ lenisRef }: HeroProps) {
             <motion.button
               type="button"
               onClick={enableTilt}
-              className="tilt-button absolute left-1/2 top-[18%] z-10 -translate-x-1/2"
+              className="tilt-button absolute z-10"
               aria-label="Look around by tilting your phone"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: 0.8, delay: 1.2 } }}

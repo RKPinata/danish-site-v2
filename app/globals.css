@@ -339,6 +339,9 @@ body.custom-cursor-active * {
 }
 
 .tilt-button {
+  /* Bottom right of what is visible: the hero itself reaches behind the browser toolbar */
+  top: calc(100svh - 50px - 20px);
+  right: 18px;
   border: 1px solid rgba(255, 106, 85, 0.45);
   border-radius: 50%;
   background: rgba(12, 4, 4, 0.5);
