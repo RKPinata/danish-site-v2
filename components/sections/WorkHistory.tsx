@@ -121,7 +121,7 @@ export function WorkHistory() {
               <svg viewBox="-24 -24 48 56">
                 <path className={styles.flame} data-part="flame" d="M-5 -8L0 -62L5 -8L0 -11Z" />
                 <path d="M0 29L-19 -17L-5.5 -9L0 -13Z" fill="#fffdf9" />
-                <path d="M0 29L19 -17L5.5 -9L0 -13Z" fill="#e2aca2" />
+                <path d="M0 29L19 -17L5.5 -9L0 -13Z" fill="#cf7868" />
                 <path d="M0 15L-3.4 1L0 -4L3.4 1Z" fill="#4a0f0a" />
               </svg>
             </div>
