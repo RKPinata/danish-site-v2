@@ -1,0 +1,637 @@
+/*
+ * The flight log. One material: light. The ship carries it, and the letters, lines and months it passes keep it.
+ * By default everything is lit and still, which is what you get without JavaScript and with Reduce Motion.
+ * lib/hooks/useFlightPath.ts sets data-flight="live" on the track, and only then does anything start out dark.
+ */
+
+.track {
+  /* The ship's height on screen */
+  --line: 56svh;
+  /* Where the lane runs, measured from the edge of the column */
+  --inset: 8px;
+  --ship: 34px;
+  --light: 300px;
+  /* A month tick at full length */
+  --tick: 30px;
+  --hot: #fffdf9;
+  --unlit: #b04e3d;
+  --unlit-line: rgba(255, 150, 135, 0.32);
+  position: relative;
+  /* Keeps the layers below to itself */
+  isolation: isolate;
+  container-type: inline-size;
+  margin-top: 2.75rem;
+}
+
+/* ---- The path ---- */
+
+.sky,
+.front {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--end, 0);
+  pointer-events: none;
+}
+
+.sky {
+  z-index: 0;
+}
+
+.front {
+  z-index: 2;
+}
+
+.course {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--unlit-line);
+  stroke-width: 1.25;
+}
+
+.flown {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0);
+}
+
+.flown .course {
+  stroke: var(--ember);
+  stroke-width: 1.5;
+}
+
+.flown .course path:first-child {
+  stroke-width: 7;
+  opacity: 0.16;
+}
+
+/* Keeps its height on screen without any script */
+.holder {
+  position: sticky;
+  top: var(--line);
+  height: 0;
+}
+
+/* The path just flown is still hot. The window stays with the ship, the path slides through it. */
+.heat {
+  position: absolute;
+  inset: auto -48px 0;
+  height: 340px;
+  overflow: hidden;
+  opacity: 0;
+  mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0.5) 24%, transparent);
+}
+
+.heat .course {
+  left: 48px;
+  width: calc(100% - 96px);
+  stroke: var(--hot);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.heat .course path:first-child {
+  stroke: #ff5a42;
+  stroke-width: 11;
+  opacity: 0.34;
+}
+
+.light {
+  position: absolute;
+  left: calc(var(--light) / -2);
+  top: calc(var(--light) / -2);
+  width: var(--light);
+  height: var(--light);
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 106, 80, 0.34),
+    rgba(255, 64, 51, 0.13) 32%,
+    rgba(255, 51, 51, 0.04) 64%,
+    transparent
+  );
+  will-change: transform;
+}
+
+.ship {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.ship svg {
+  position: absolute;
+  width: var(--ship);
+  left: calc(var(--ship) / -2);
+  /* The drawing's origin sits on the path */
+  top: calc(var(--ship) * -0.5);
+  overflow: visible;
+}
+
+.flame {
+  fill: #ff7a5c;
+  opacity: 0.9;
+  transform-origin: 0 -9px;
+}
+
+/* Nowhere to put these until the path is drawn */
+.track:not([data-flight]) :is(.ship, .light) {
+  display: none;
+}
+
+.spark {
+  position: absolute;
+  left: -9px;
+  top: -1px;
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: #ffd9ca;
+  opacity: 0;
+}
+
+/* ---- Company names ---- */
+
+.stop + .stop {
+  margin-top: clamp(7rem, 17cqw, 13rem);
+}
+
+.stop:first-child {
+  padding-top: clamp(4.5rem, 10cqw, 8rem);
+}
+
+.company {
+  --limit: 10.5rem;
+  /* Edge to edge on one line. A name too long for that wraps, and its longest word still fits. */
+  font-size: min(
+    var(--limit),
+    99cqw / var(--word-width),
+    max(99cqw / var(--name-width), clamp(2.5rem, 9cqw, 5.5rem))
+  );
+  line-height: 0.92;
+  /* Wild World has a little air before each letter */
+  margin-left: -0.03em;
+  color: var(--hot);
+}
+
+.letter,
+.letter > span {
+  position: relative;
+}
+
+/* The same letter twice more: its lit face, and the light around it behind every letter. Fading them costs no repaint. */
+.letter::after,
+.letter > span::after {
+  content: attr(data-letter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: normal;
+}
+
+.letter::after {
+  z-index: -1;
+  color: transparent;
+  text-shadow:
+    0 0 0.16em rgba(255, 176, 148, 0.5),
+    0 0 0.5em rgba(255, 74, 52, 0.5);
+}
+
+/* The flash as the ship goes through, behind every letter */
+.letter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* Mostly behind the ship, so letters still ahead keep their contrast */
+  inset: -0.62em -0.16em -0.62em -0.86em;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 190, 0.95),
+    rgba(255, 98, 72, 0.5) 38%,
+    rgba(255, 64, 51, 0.16) 68%,
+    transparent
+  );
+  opacity: 0;
+}
+
+.stop:nth-child(even) .letter::before {
+  inset-inline: -0.16em -0.86em;
+}
+
+/* ---- A job ---- */
+
+.job {
+  display: grid;
+  margin-top: clamp(1.75rem, 5cqw, 4rem);
+}
+
+.story,
+.log {
+  grid-area: 1 / 1;
+}
+
+.story {
+  padding-right: 52px;
+}
+
+.stop:nth-child(even) .story {
+  padding: 0 0 0 52px;
+}
+
+.strong {
+  color: var(--star-white);
+}
+
+.soft {
+  color: var(--rose);
+}
+
+.highlight {
+  position: relative;
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.highlight:first-child {
+  margin-top: 2rem;
+}
+
+/* Light runs along these from the lane into the text */
+.highlight::before,
+.highlight::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.highlight::after {
+  background: linear-gradient(to left, var(--ember), rgba(255, 106, 85, 0.25));
+  transform-origin: right;
+}
+
+.stop:nth-child(even) .highlight::after {
+  background: linear-gradient(to right, var(--ember), rgba(255, 106, 85, 0.25));
+  transform-origin: left;
+}
+
+/* ---- The lane: one tick, one month ---- */
+
+.log {
+  position: relative;
+}
+
+.lane {
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  right: var(--inset);
+  width: 0;
+}
+
+.stop:nth-child(even) .lane {
+  right: auto;
+  left: var(--inset);
+}
+
+/* Until the path is drawn */
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -0.5px;
+  width: 1px;
+  background: var(--ember);
+}
+
+.track[data-flight] .lane::before {
+  display: none;
+}
+
+.tick {
+  --push: 0;
+  --rest: 0.24;
+  position: absolute;
+  right: calc(var(--tick) / -2);
+  width: var(--tick);
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: var(--ember);
+  transform: scaleX(calc(var(--rest) + var(--push) * (1 - var(--rest))));
+}
+
+.stop:nth-child(even) .tick {
+  right: auto;
+  left: calc(var(--tick) / -2);
+}
+
+/* A new year */
+.tick[data-year] {
+  --rest: 0.5;
+}
+
+.gate {
+  position: absolute;
+  left: -24px;
+  top: -22px;
+  width: 48px;
+  overflow: visible;
+  fill: none;
+}
+
+.gate + .gate {
+  top: auto;
+  bottom: -22px;
+}
+
+.hex {
+  stroke: var(--ember);
+  stroke-width: 1.75;
+}
+
+.ping {
+  stroke: #ff9a84;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+/* ---- The date beside the ship ---- */
+
+.readout {
+  display: none;
+}
+
+.reel {
+  display: inline-block;
+  flex: none;
+  height: 1.24em;
+  line-height: 1.24;
+  overflow: hidden;
+  vertical-align: top;
+  mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent);
+}
+
+.year .reel {
+  height: 0.84em;
+  line-height: 0.84;
+  text-align: center;
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+}
+
+.reel > span,
+.strip > span {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .track {
+    --inset: 26px;
+    --ship: 60px;
+    --light: 560px;
+    --tick: 60px;
+    --date: calc(var(--inset) + var(--tick) + 26px);
+  }
+
+  .job {
+    grid-template-columns: minmax(0, 1fr) 18.5rem;
+    column-gap: 2.5rem;
+  }
+
+  .stop:nth-child(even) .job {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+  }
+
+  .story,
+  .stop:nth-child(even) .story {
+    padding: 0;
+  }
+
+  .log,
+  .stop:nth-child(even) .story {
+    grid-area: 1 / 2;
+  }
+
+  .stop:nth-child(even) .log {
+    grid-area: 1 / 1;
+  }
+
+  .log {
+    --half: 4.5rem;
+    min-height: max(22rem, var(--months) * 5px + 9rem);
+  }
+
+  .lane {
+    top: var(--half);
+    bottom: var(--half);
+  }
+
+  .tick {
+    --rest: 0.17;
+    right: 0;
+    transform-origin: right;
+  }
+
+  .stop:nth-child(even) .tick {
+    left: 0;
+    transform-origin: left;
+  }
+
+  .tick[data-year] {
+    --rest: 0.36;
+  }
+
+  .gate {
+    left: -36px;
+    top: -32px;
+    width: 72px;
+  }
+
+  .gate + .gate {
+    bottom: -32px;
+  }
+
+  .readout {
+    position: absolute;
+    bottom: 0;
+    right: var(--date);
+    display: flex;
+    height: calc(var(--half) * 2);
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: right;
+    gap: 0.5rem;
+    font-size: 2.75rem;
+    color: var(--hot);
+  }
+
+  .stop:nth-child(even) .readout {
+    right: auto;
+    left: var(--date);
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .year {
+    display: flex;
+    font-size: clamp(2rem, 8.6cqw, 6.75rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The same two columns as the sections around this one */
+  .job,
+  .stop:nth-child(even) .job {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+  }
+
+  .track {
+    --tick: 108px;
+  }
+}
+
+/* ---- In flight ---- */
+
+.track[data-flight="arming"] *,
+.track[data-flight="arming"] *::before,
+.track[data-flight="arming"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+.track:is([data-flight="arming"], [data-flight="live"]) {
+  .letter {
+    color: var(--unlit);
+  }
+
+  .letter:nth-child(odd) > span {
+    z-index: 3;
+  }
+
+  .letter:nth-child(even) > span {
+    z-index: 1;
+  }
+
+  .letter::after,
+  .letter > span::after {
+    opacity: 0;
+    color: var(--hot);
+    transition: opacity 0.45s ease-out;
+  }
+
+  .letter[data-lit]::after,
+  .letter[data-lit] > span::after {
+    opacity: 1;
+    transition: opacity 0.12s;
+  }
+
+  .letter[data-lit]::before {
+    animation: flash 1.1s var(--ease-out-expo);
+  }
+
+  .strong,
+  .soft {
+    transition: color 0.7s var(--ease-out-expo);
+  }
+
+  .row:not([data-lit]) :is(.strong, .soft) {
+    color: var(--dusk);
+  }
+
+  .highlight::after {
+    transform: scaleX(0);
+    transition: transform 0.5s ease-out;
+  }
+
+  .highlight[data-lit]::after {
+    transform: none;
+    transition: transform 1.1s var(--ease-out-expo);
+  }
+
+  .tick {
+    background: var(--unlit-line);
+    transition: background-color 0.3s;
+  }
+
+  .tick[data-lit] {
+    background: var(--ember);
+  }
+
+  .hex {
+    stroke: var(--unlit);
+    transition: stroke 0.5s;
+  }
+
+  .gate[data-lit] .hex {
+    stroke: var(--ember);
+  }
+
+  .gate[data-lit] .ping {
+    animation: ping 1.1s var(--ease-out-expo);
+  }
+
+  .readout {
+    color: var(--unlit);
+    transition: color 0.6s var(--ease-out-expo);
+  }
+
+  .stop[data-lit] .readout {
+    color: var(--hot);
+  }
+
+  @media (min-width: 768px) {
+    .readout {
+      position: sticky;
+      top: calc(var(--line) - var(--half));
+      width: fit-content;
+      margin-left: auto;
+      margin-right: var(--date);
+    }
+
+    .stop:nth-child(even) .readout {
+      margin-left: var(--date);
+      margin-right: auto;
+    }
+
+    .stop .readout {
+      inset-inline: auto;
+      bottom: auto;
+    }
+  }
+}
+
+/* Parked at the first stop: this is where I work now */
+.track[data-flight="still"] .holder {
+  position: absolute;
+  inset: var(--at, 0) 0 auto;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ping {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
