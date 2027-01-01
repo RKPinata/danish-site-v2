@@ -20,7 +20,7 @@ export function Contact() {
   return (
     <section id="contact" className="relative min-h-screen py-24 px-6 md:px-12 lg:px-24">
       <div className="max-w-2xl mx-auto">
-        <SectionReveal className="mb-12" stagger={0.1}>
+        <SectionReveal className="mb-12">
           <h2
             data-reveal
             className="font-mono text-sm text-[var(--glow-red)] uppercase tracking-widest"
@@ -34,7 +34,7 @@ export function Contact() {
             Get in touch
           </p>
         </SectionReveal>
-        <SectionReveal stagger={0.08}>
+        <SectionReveal>
           <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
             <div data-reveal>
               <GlowInput label="Name" name="name" placeholder="Your name" required />

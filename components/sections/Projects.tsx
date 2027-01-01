@@ -15,7 +15,7 @@ export function Projects() {
 
         <div className="space-y-28">
           {PROJECTS.map(({ id, title, tagline, description, tech, links, code }) => (
-            <SectionReveal key={id} stagger={0.12}>
+            <SectionReveal key={id}>
               <div data-reveal className="grid lg:grid-cols-2 gap-x-14 gap-y-8 items-end">
                 <div>
                   <h3 className="text-7xl md:text-8xl font-semibold tracking-tight text-[var(--star-white)]">{title}</h3>
