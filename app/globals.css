@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The design skill's files mention classes the site does not use */
+@source not "../.claude";
 
 :root {
   --background: #000000;
@@ -377,17 +379,67 @@ body.custom-cursor-active * {
   background: #5a1712;
 }
 
-/* Quiet options in the sky above the sun */
-.cockpit-option {
-  padding: 16px 20px;
-  color: rgba(255, 241, 238, 0.72);
-  font-size: 11px;
-  letter-spacing: 0.32em;
-  white-space: nowrap;
+/* Tilt control: a small phone that floats, and rocks every few seconds to show what it does */
+@keyframes tilt-float {
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
-.cockpit-option:focus-visible {
+@keyframes tilt-rock {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg);
+  }
+  78% {
+    transform: rotate(-20deg);
+  }
+  86% {
+    transform: rotate(17deg);
+  }
+  93% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes tilt-arcs {
+  0%,
+  72%,
+  100% {
+    opacity: 0.25;
+  }
+  82% {
+    opacity: 1;
+  }
+}
+
+.tilt-button {
+  /* Bottom right of what is visible: the hero itself reaches behind the browser toolbar */
+  top: calc(100svh - 50px - 20px);
+  right: 18px;
+  border: 1px solid rgba(255, 106, 85, 0.45);
+  border-radius: 50%;
+  background: rgba(12, 4, 4, 0.5);
+  stroke: #fff1ee;
+}
+
+.tilt-button svg {
+  animation: tilt-float 4.5s ease-in-out infinite;
+}
+
+.tilt-phone {
+  transform-origin: 24px 24px;
+  animation: tilt-rock 6s ease-in-out infinite;
+}
+
+.tilt-arcs {
+  animation: tilt-arcs 6s ease-in-out infinite;
+}
+
+.tilt-button:focus-visible {
   outline: 1.5px solid #fff1ee;
+  outline-offset: 4px;
 }
 
 /* LAUNCH control: one thin line and quiet lettering. Light is saved for hover. */

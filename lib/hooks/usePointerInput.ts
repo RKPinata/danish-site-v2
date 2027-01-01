@@ -61,8 +61,10 @@ export function usePointerInput() {
     const ask = tiltPermission();
     if (!ask) listenRef.current();
     else {
-      // Without a tap this never shows the popup: it answers if the visitor already chose, and throws if not
-      ask()
+      // Without a tap this never shows the popup: it answers if the visitor already chose, and throws if not.
+      // Right after a tap it would show one, so then go straight to offering the control.
+      const tapped = navigator.userActivation?.isActive;
+      (tapped ? Promise.reject() : ask())
         .then((answer) => answer === "granted" && listenRef.current())
         .catch(() => active && setTiltOffer(true));
     }
