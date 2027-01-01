@@ -40,7 +40,7 @@ Ask the owner:
   Everything else you read is Mona Sans, in three sizes: `statement`, `text-lead`, `text-copy`.
   JetBrains Mono is only for code and the cockpit's readouts, Space Grotesk only for LAUNCH.
 - Nothing under 16px except code. No small labels above headings, no cards.
-- Copy is 18px on phones, weight 450, with no joined letters (ligatures). Behind it the stars drop almost
+- Copy is 18px on phones, weight 500, with no joined letters (ligatures). Behind it the stars drop almost
   to black while the red clouds stay (`READING_STAR_DIM` in `space/uniforms.ts`). The owner found it hard to read before.
 - About, xeno and Contact share the same two columns.
 - Lime belongs to xeno's logo and its calls in the code sample. Use it nowhere else.
