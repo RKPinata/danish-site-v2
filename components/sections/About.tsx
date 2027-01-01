@@ -3,7 +3,7 @@ import { WorkHistory } from "@/components/sections/WorkHistory";
 
 export function About() {
   return (
-    <section id="about" className="relative px-6 pt-32 pb-28 md:px-12 md:pt-44 md:pb-40 lg:px-24">
+    <section id="about" className="relative px-6 pt-32 pb-28 md:px-12 md:pt-44 md:pb-40 lg:px-16 xl:px-24">
       <div className="mx-auto max-w-7xl">
         <SectionReveal className="grid gap-x-16 gap-y-8 lg:grid-cols-2">
           <h2 data-reveal className="statement">

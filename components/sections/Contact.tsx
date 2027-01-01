@@ -8,7 +8,7 @@ const LINKEDIN = "https://www.linkedin.com/in/danishteuku/";
 
 const SOCIAL_LINKS = [
   { label: "LinkedIn", note: "Message me", href: LINKEDIN },
-  { label: "GitHub", note: "See what I'm building", href: "https://github.com/RKPinata" },
+  { label: "GitHub", note: "See my code", href: "https://github.com/RKPinata" },
 ];
 
 export function Contact() {
@@ -21,7 +21,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative px-6 pt-28 pb-36 md:px-12 md:pt-40 md:pb-44 lg:px-24">
+    <section id="contact" className="relative px-6 pt-28 pb-36 md:px-12 md:pt-40 md:pb-44 lg:px-16 xl:px-24">
       <SectionReveal className="mx-auto grid max-w-7xl gap-x-16 gap-y-16 lg:grid-cols-2">
         <div data-reveal>
           <h2 className="statement">Building something? Tell me about it.</h2>
@@ -48,7 +48,7 @@ export function Contact() {
             <button type="submit" className="send-button">
               <span>Send message</span>
             </button>
-            <p role="status" className="max-w-[38ch] text-copy text-rose">
+            <p role="status" className="min-w-56 flex-1 text-copy text-rose">
               {tried && (
                 <>
                   This form can&apos;t send yet. Please{" "}

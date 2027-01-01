@@ -18,7 +18,7 @@ function Code({ source }: { source: string }) {
 
 export function Projects() {
   return (
-    <section id="projects" aria-label="Work" className="relative px-6 py-28 md:px-12 md:py-40 lg:px-24">
+    <section id="projects" aria-label="Work" className="relative px-6 py-28 md:px-12 md:py-40 lg:px-16 xl:px-24">
       <div className="mx-auto max-w-7xl space-y-40">
         {PROJECTS.map(({ id, title, logo, tagline, description, tech, links, code }) => (
           <SectionReveal key={id}>
@@ -64,7 +64,7 @@ function Sample({ label, source, highlight }: { label: string; source: string; h
         <span className="font-semibold">{label}</span>
         <span>{countLines(source)} lines</span>
       </figcaption>
-      <pre tabIndex={0} aria-label={`${label}, code`}>
+      <pre>
         <code>
           <Code source={source} />
         </code>

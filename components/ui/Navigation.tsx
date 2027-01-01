@@ -19,7 +19,7 @@ export function Navigation({ activeIndex, onNavigate }: NavigationProps) {
       initial={false}
       animate={{ opacity: hide ? 0 : 1 }}
       transition={{ duration: 0.25 }}
-      className="fixed right-3 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col"
+      className="fixed right-0.5 lg:right-3 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col"
       style={{ pointerEvents: hide ? "none" : "auto" }}
       aria-label="Section navigation"
       aria-hidden={hide}
