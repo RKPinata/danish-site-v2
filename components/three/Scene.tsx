@@ -25,6 +25,9 @@ const TOUCH_QUALITY = [
   { maxDpr: 1, multisampling: 0 },
 ];
 
+/** Steps down below 27 fps. Phones in low power mode are held at 30, and that is no reason to blur them. */
+const FRAME_RATE = (): [number, number] => [27, 60];
+
 /** A black picture first loses edge smoothing, then the glow. After that there is no cockpit. */
 const WITHOUT_SMOOTHING = 1;
 const WITHOUT_GLOW = 2;
@@ -108,7 +111,7 @@ export function Scene({ calm, onReady, onFail }: SceneProps) {
           <CruiseTicker />
         ) : (
           <>
-            <PerformanceMonitor onDecline={() => setStep((now) => Math.min(now + 1, levels.length - 1))} />
+            <PerformanceMonitor bounds={FRAME_RATE} onDecline={() => setStep((now) => Math.min(now + 1, levels.length - 1))} />
             <PictureCheck key={`${step} ${blackouts}`} onBlack={handleBlack} />
           </>
         )}

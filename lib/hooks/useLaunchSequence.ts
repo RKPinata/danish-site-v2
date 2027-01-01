@@ -61,9 +61,17 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     setPhase(next);
   }, []);
 
-  const launch = useCallback(() => {
-    if (phaseRef.current === "parked") enter("launch");
-  }, [enter]);
+  const fullMotionRef = useRef(false);
+
+  /** `fullMotion` plays the whole warp for someone who asked for it, whatever their motion setting. */
+  const launch = useCallback(
+    (fullMotion = false) => {
+      if (phaseRef.current !== "parked") return;
+      fullMotionRef.current = fullMotion;
+      enter("launch");
+    },
+    [enter]
+  );
 
   useEffect(() => {
     if (!ready) return;
@@ -99,7 +107,7 @@ export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge,
     };
 
     const runLaunch = (t: number) => {
-      if (reducedMotion.matches) {
+      if (reducedMotion.matches && !fullMotionRef.current) {
         if (t >= FADE_MS && !arrived) arrive();
         light(t < FADE_MS ? t / FADE_MS : 1 - span(t, FADE_MS * 1.4, FADE_MS * 2.6));
         if (t >= FADE_MS * 2.6) enter("cruise");

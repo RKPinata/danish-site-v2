@@ -237,7 +237,74 @@ body.custom-cursor-active * {
   animation: scroll-cue 2.2s ease-in-out infinite;
 }
 
-.tilt-offer {
+/* Code samples: the old way recedes, the new way is lit */
+.project-code {
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(8, 4, 4, 0.78);
+  color: rgba(255, 241, 238, 0.62);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 14px;
+}
+
+.project-code figcaption {
+  padding: 14px 20px 0;
+  font-size: 12px;
+}
+
+.project-code pre {
+  padding: 12px 20px 20px;
+  overflow-x: auto;
+  font-family: inherit;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.project-code code {
+  font-family: inherit;
+}
+
+.project-code.is-highlight {
+  border-color: rgba(255, 106, 85, 0.6);
+  background: rgba(40, 10, 9, 0.78);
+  color: #fff1ee;
+  box-shadow: 0 0 70px rgba(255, 51, 51, 0.12);
+}
+
+.project-code.is-highlight figcaption {
+  color: #ff8a7a;
+}
+
+@media (max-width: 1023px) {
+  /* Stacked: lead with the short version */
+  .project-code.is-highlight {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .project-code {
+    font-size: 12px;
+  }
+}
+
+.project-link {
+  padding: 12px 0;
+  color: #fff1ee;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 106, 85, 0.6);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  transition: text-decoration-color 0.3s;
+}
+
+.project-link:hover {
+  text-decoration-color: #fff1ee;
+}
+
+/* Quiet options in the sky above the sun */
+.cockpit-option {
   padding: 16px 20px;
   color: rgba(255, 241, 238, 0.72);
   font-size: 11px;
@@ -245,7 +312,7 @@ body.custom-cursor-active * {
   white-space: nowrap;
 }
 
-.tilt-offer:focus-visible {
+.cockpit-option:focus-visible {
   outline: 1.5px solid #fff1ee;
 }
 

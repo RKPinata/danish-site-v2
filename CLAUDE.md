@@ -21,11 +21,11 @@ with planets crossing it). The owner said it changed too much, and it was
 reverted. Do not bring it back. It is in git history at `e16fe58`.
 
 ## Work to show
-- **Showcase project for now: xeno-gd**, https://github.com/RKPinata/xeno-gd. It
-  **replaces** the whole project list in `lib/constants.ts` (owner's decision, not
-  done yet). They have more projects to add later, so keep the list easy to extend.
-  Reactive state for Godot 4, site at https://xeno-gd.vercel.app. Read its README
-  before writing about it.
+- **xeno-gd is the only project shown**, https://github.com/RKPinata/xeno-gd, reactive
+  state for Godot 4, site at https://xeno-gd.vercel.app. Show the project itself through
+  its code. The owner does not want its example game on the site. More projects may come
+  later: add them to `PROJECTS` in `lib/constants.ts`. Read a project's README before
+  writing about it.
 - **The CV is the source of truth for jobs**: `docs/Muhammad_Danish_Product_Frontend_CV.pdf`.
   The site's copy has not been updated from it yet.
 - **Snappymob ended in Feb 2025**, as the site already says. The owner was fairly
@@ -57,11 +57,13 @@ Only colours above 1.0 glow (bloom threshold), which keeps the screen text sharp
   zero, and never call `smoothstep(high, low, x)`. `PictureGuard.tsx` filters what slips through.
 - `Scene.tsx` also checks its own picture, and restarts after a lost graphics context.
   Its `data-picture` attribute says what it had to give up.
+- With the Reduce Motion setting on, LAUNCH is a short fade by design. A "LAUNCH WITH FULL
+  WARP" option then appears for anyone who wants the whole flight.
 - iPhones show a popup before sharing tilt. Only the "TILT TO LOOK" control may ask for it,
   never LAUNCH, or the popup covers the flight.
 
 ## Also worth knowing
-- The contact form does nothing when submitted, and four projects link to `#`.
+- The contact form does nothing when submitted.
 - `public/textures/jupiter.jpg` and `lib/github.ts` are not used anywhere.
 - Smoothness has only been tested with software rendering, never on a real GPU or phone.
 - `pnpm lint` already fails on `scripts/log-dev-url.js`.

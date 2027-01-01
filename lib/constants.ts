@@ -23,46 +23,59 @@ export function getYearsOfExperience(): string {
   return fullYears + "+";
 }
 
-export const PROJECTS = [
+export type Project = {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  tech: string[];
+  links: { label: string; href: string }[];
+  /** Code to show side by side. The last one is the highlight. */
+  code?: { label: string; source: string }[];
+};
+
+/** Shown in this order. To add a project, add an entry: `code` is optional. */
+export const PROJECTS: Project[] = [
   {
-    id: "1",
-    title: "AI Agents @ respond.io",
+    id: "xeno",
+    title: "xeno",
+    tagline: "Reactive state for Godot 4",
     description:
-      "Led Test AI Agent feature for secure agent testing; delivered AI Agent management and conversation summarization. Resolved production issues with Sentry and backend collaboration; drove component consistency and JSDoc type documentation.",
-    tech: ["Vue", "Pinia", "Tanstack Query", "Tailwind CSS"],
-    href: "https://respond.io",
-  },
-  {
-    id: "2",
-    title: "MoneyLion Instacash",
-    description:
-      "Core features for cash advance serving millions. Spearheaded performance and architecture improvements—reduced network requests and load times by over 50% with useSWR and Zustand.",
-    tech: ["React", "useSWR", "Zustand"],
-    href: "#",
-  },
-  {
-    id: "3",
-    title: "JBI Access & Auth (JAAS)",
-    description:
-      "Designed and implemented NestJS API modules with TypeORM and PostgreSQL; proposed and implemented feature flags for controlled rollouts and A/B testing.",
-    tech: ["NestJS", "Vue", "TypeORM", "PostgreSQL"],
-    href: "#",
-  },
-  {
-    id: "4",
-    title: "Vet on Call / Pet Mall",
-    description:
-      "video call app with Alibaba Cloud and Vercel deployment; significantly reduced time to connect to a vet. Pet Mall: React Native e-commerce with mobile team.",
-    tech: ["React Native", "WebRTC", "Vercel"],
-    href: "#",
-  },
-  {
-    id: "5",
-    title: "BeyondGo / Snappymob",
-    description:
-      "Webflow-based pages for a crypto startup; layouts, image carousel, responsiveness, scroll animation. Snappymob: site revamp, interactions, and bug fixes from design.",
-    tech: ["Webflow"],
-    href: "#",
+      "Write what a health bar, a label or a menu shows, and xeno keeps it up to date. No setters, no signals to wire up, and about as fast as updating the label by hand.",
+    tech: ["Godot 4.5+", "GDScript", "Native core", "Open source"],
+    links: [
+      { label: "Website", href: "https://xeno-gd.vercel.app" },
+      { label: "GitHub", href: "https://github.com/RKPinata/xeno-gd" },
+    ],
+    code: [
+      {
+        label: "By hand",
+        source: `# enemy.gd
+signal health_changed
+
+var health := 100:
+	set(new_health):
+		health = new_health
+		health_changed.emit()
+
+# health_bar.gd
+func _ready():
+	enemy.health_changed.connect(_update)
+	_update()
+
+func _update():
+	value = enemy.health`,
+      },
+      {
+        label: "With xeno",
+        source: `# enemy.gd
+var health := X.state(100)
+
+# health_bar.gd
+func _ready():
+	X.effect(func(): value = enemy.health.value)`,
+      },
+    ],
   },
 ];
 

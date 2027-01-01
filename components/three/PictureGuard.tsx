@@ -46,8 +46,8 @@ export function BrokenPixelFilter() {
   return <primitive object={pass} />;
 }
 
-/** Small sample of the picture, in px. The sun alone covers several of them. */
-const SAMPLE = 32;
+/** Heights to sample, as shares of the canvas from the bottom. The sun always crosses several of them. */
+const ROWS = Array.from({ length: 14 }, (_, i) => 0.35 + i * 0.035);
 /** The sun is near white, so a working picture is never darker than this at its brightest. */
 const BLACK_BELOW = 60;
 const FIRST_CHECKS = [8, 30];
@@ -62,18 +62,21 @@ export function PictureCheck({ onBlack }: PictureCheckProps) {
   const gl = useThree((state) => state.gl);
 
   useEffect(() => {
-    const sample = document.createElement("canvas");
-    sample.width = sample.height = SAMPLE;
-    const context = sample.getContext("2d");
+    const context = gl.getContext();
     let frames = 0;
     // After rendering and in the same frame, while the canvas still holds its picture
     return addAfterEffect(() => {
-      if (!context || document.hidden || flight.ship < 1 || flight.warp > 0) return;
+      if (document.hidden || context.isContextLost() || flight.ship < 1 || flight.warp > 0) return;
       frames++;
       if (!FIRST_CHECKS.includes(frames) && frames % CHECK_EVERY !== 0) return;
-      context.drawImage(gl.domElement, 0, 0, SAMPLE, SAMPLE);
-      const { data } = context.getImageData(0, 0, SAMPLE, SAMPLE);
-      if (data.every((value, i) => i % 4 === 3 || value < BLACK_BELOW)) onBlack();
+      const { drawingBufferWidth: width, drawingBufferHeight: height } = context;
+      const row = new Uint8Array(width * 4);
+      gl.setRenderTarget(null);
+      const lit = ROWS.some((share) => {
+        context.readPixels(0, Math.floor(height * share), width, 1, context.RGBA, context.UNSIGNED_BYTE, row);
+        return row.some((value, i) => i % 4 !== 3 && value >= BLACK_BELOW);
+      });
+      if (!lit) onBlack();
     });
   }, [gl, onBlack]);
 

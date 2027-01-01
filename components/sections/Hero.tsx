@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type Lenis from "lenis";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LaunchButton } from "@/components/ui/LaunchButton";
 import { BOOT_MS, useLaunchSequence } from "@/lib/hooks/useLaunchSequence";
 import { usePointerInput } from "@/lib/hooks/usePointerInput";
@@ -46,6 +46,7 @@ export function Hero({ lenisRef }: HeroProps) {
   const [sceneFailed, setSceneFailed] = useState(false);
   const canFly = useSyncExternalStore(subscribeNever, hasWebGL, () => true) && !sceneFailed;
   const { tiltOffer, enableTilt } = usePointerInput();
+  const reducedMotion = useReducedMotion();
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleSceneFail = useCallback(() => setSceneFailed(true), []);
@@ -76,9 +77,9 @@ export function Hero({ lenisRef }: HeroProps) {
     onArrive: handleArrive,
   });
 
-  const handleLaunch = () => {
+  const handleLaunch = (fullMotion: boolean) => {
     setArrived(false);
-    launch();
+    launch(fullMotion);
   };
 
   // Also shown while loading, so the name is there without JavaScript or WebGL
@@ -95,24 +96,31 @@ export function Hero({ lenisRef }: HeroProps) {
       {/* Without WebGL there is no cockpit to sit in, so the page opens on the name */}
       {canFly && <section id="hero" ref={heroRef} className="relative h-lvh w-full overflow-hidden">
         <LaunchButton
-          onClick={handleLaunch}
+          onClick={() => handleLaunch(false)}
           state={phase === "parked" ? "ready" : phase === "launch" ? "fired" : "hidden"}
           nudge={nudge}
         />
 
-        {/* iPhones ask before sharing motion, so tilt is offered on its own and LAUNCH stays popup-free */}
+        {/* Quiet options. iPhones ask before sharing motion, so tilt has its own control and LAUNCH stays popup-free */}
         <AnimatePresence>
-          {tiltOffer && phase === "parked" && (
-            <motion.button
-              type="button"
-              onClick={enableTilt}
-              className="tilt-offer absolute left-1/2 top-[18%] z-10 -translate-x-1/2 font-mono"
+          {phase === "parked" && (tiltOffer || reducedMotion) && (
+            <motion.div
+              className="absolute left-1/2 top-[18%] z-10 flex -translate-x-1/2 flex-col items-center font-mono"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { duration: 0.8, delay: 1.2 } }}
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
             >
-              TILT TO LOOK
-            </motion.button>
+              {reducedMotion && (
+                <button type="button" className="cockpit-option" onClick={() => handleLaunch(true)}>
+                  LAUNCH WITH FULL WARP
+                </button>
+              )}
+              {tiltOffer && (
+                <button type="button" className="cockpit-option" onClick={enableTilt}>
+                  TILT TO LOOK
+                </button>
+              )}
+            </motion.div>
           )}
         </AnimatePresence>
 
