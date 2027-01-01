@@ -1,22 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState, useEffect, useCallback, memo } from "react";
-import { usePointerInput } from "@/lib/hooks/usePointerInput";
-import { useHeroScrollZoom } from "@/lib/hooks/useHeroScrollZoom";
-import { motion, AnimatePresence } from "framer-motion";
-import { CockpitFrame } from "@/components/ui/CockpitFrame";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import type Lenis from "lenis";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LaunchButton } from "@/components/ui/LaunchButton";
-
-const MemoizedCockpitFrame = memo(CockpitFrame);
+import { BOOT_MS, useLaunchSequence } from "@/lib/hooks/useLaunchSequence";
+import { usePointerInput } from "@/lib/hooks/usePointerInput";
 
 const Scene = dynamic(
   () => import("@/components/three/Scene").then((m) => ({ default: m.Scene })),
   { ssr: false }
 );
-
-const LAUNCH_DURATION_MS = 600;
-const LAUNCH_FADEOUT_MS = 300;
 
 const BOOT_LINES = [
   "REACTOR ONLINE",
@@ -24,181 +19,188 @@ const BOOT_LINES = [
   "WEAPONS ONLINE",
   "ALL SYSTEMS NOMINAL",
 ];
+const BOOT_LINE_MS = BOOT_MS / (BOOT_LINES.length + 0.5);
+const NUDGE_MS = 1200;
 
-function easeOutCubic(t: number): number {
-  return 1 - (1 - t) ** 3;
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
+let webglSupport: boolean | undefined;
+function hasWebGL() {
+  webglSupport ??= !!document.createElement("canvas").getContext("webgl2");
+  return webglSupport;
 }
+const subscribeNever = () => () => {};
 
-export function Hero() {
-  const heroRef = useRef<HTMLElement | null>(null);
-  usePointerInput();
-  const scrollZoom = useHeroScrollZoom(heroRef);
-  const [launched, setLaunched] = useState(false);
-  const [introZoom, setIntroZoom] = useState(0);
-  const [showLaunch, setShowLaunch] = useState(false);
-  const [scrollNudge, setScrollNudge] = useState(false);
-  const [sceneReady, setSceneReady] = useState(false);
-  const [bootDone, setBootDone] = useState(false);
-  const hadScrolledAwayRef = useRef(false);
-  const touchStartYRef = useRef(0);
+type HeroProps = {
+  lenisRef: RefObject<Lenis | null>;
+};
+
+export function Hero({ lenisRef }: HeroProps) {
+  const heroRef = useRef<HTMLElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const nudgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const canFly = useSyncExternalStore(subscribeNever, hasWebGL, () => true) && !sceneFailed;
+  const { tiltOffer, enableTilt } = usePointerInput();
+  const reducedMotion = useReducedMotion();
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleSceneFail = useCallback(() => setSceneFailed(true), []);
 
-  useEffect(() => {
-    if (!sceneReady) return;
-    const timer = setTimeout(() => setBootDone(true), BOOT_LINES.length * 350 + 600);
-    return () => clearTimeout(timer);
-  }, [sceneReady]);
+  // The cockpit screen is about to go. Anyone already reading below it stays where they are.
+  useLayoutEffect(() => {
+    if (sceneFailed && window.scrollY > 0) window.scrollBy({ top: -window.innerHeight, behavior: "instant" });
+  }, [sceneFailed]);
 
-  const triggerNudge = () => {
-    setShowLaunch(true);
-    setScrollNudge(true);
+  const handleNudge = useCallback(() => {
+    setNudge(true);
     if (nudgeTimerRef.current) clearTimeout(nudgeTimerRef.current);
-    nudgeTimerRef.current = setTimeout(() => setScrollNudge(false), 1200);
+    nudgeTimerRef.current = setTimeout(() => setNudge(false), NUDGE_MS);
+  }, []);
+
+  const handleArrive = useCallback(() => {
+    setArrived(true);
+    // The LAUNCH button is gone now, so hand keyboard focus to the content
+    titleRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const { phase, calm, launch } = useLaunchSequence({
+    heroRef,
+    lightRef,
+    lenisRef,
+    ready: sceneReady && canFly,
+    onNudge: handleNudge,
+    onArrive: handleArrive,
+  });
+
+  const handleLaunch = (gentle: boolean) => {
+    setArrived(false);
+    launch(gentle);
   };
 
-  // Scroll lock when not launched: prevent wheel/touch from scrolling down at top
-  useEffect(() => {
-    if (launched) return;
-    const onWheel = (e: WheelEvent) => {
-      if (window.scrollY > 0 || e.deltaY <= 0) return;
-      e.preventDefault();
-      e.stopPropagation();
-      triggerNudge();
-    };
-    const onTouchStart = (e: TouchEvent) => {
-      touchStartYRef.current = e.touches[0].clientY;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      if (window.scrollY > 0) return;
-      const dy = touchStartYRef.current - e.touches[0].clientY;
-      if (dy > 0) {
-        e.preventDefault();
-        triggerNudge();
-      }
-    };
-    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
-    return () => {
-      window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove, true);
-    };
-  }, [launched]);
-
-  // Re-lock when user scrolls back to hero (scrollZoom returns to 0)
-  useEffect(() => {
-    if (scrollZoom > 0.5) hadScrolledAwayRef.current = true;
-    if (launched && hadScrolledAwayRef.current && scrollZoom === 0) {
-      hadScrolledAwayRef.current = false;
-      const id = requestAnimationFrame(() => {
-        setLaunched(false);
-        setIntroZoom(0);
-        setShowLaunch(false);
-      });
-      return () => cancelAnimationFrame(id);
-    }
-  }, [launched, scrollZoom]);
-
-  const handleLaunch = () => {
-    setShowLaunch(false);
-    setTimeout(() => {
-      const start = performance.now();
-      const tick = () => {
-        const elapsed = performance.now() - start;
-        const t = Math.min(1, elapsed / LAUNCH_DURATION_MS);
-        setIntroZoom(easeOutCubic(t));
-        if (t < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          setLaunched(true);
-          heroRef.current?.nextElementSibling?.scrollIntoView({ behavior: "smooth" });
-        }
-      };
-      requestAnimationFrame(tick);
-    }, LAUNCH_FADEOUT_MS);
-  };
+  // Also shown while loading, so the name is there without JavaScript or WebGL
+  const titleShown = phase === "cruise" || phase === "loading" || (phase === "launch" && arrived);
+  const title = titleShown ? "shown" : "hidden";
 
   return (
     <>
-      <section
-        id="hero"
-        ref={heroRef}
-        className="relative min-h-svh w-full flex flex-col items-center justify-center overflow-hidden"
-      >
-        <Scene scrollZoom={scrollZoom} introZoom={introZoom} onReady={handleSceneReady} />
-        <MemoizedCockpitFrame />
-        <LaunchButton onClick={handleLaunch} visible={showLaunch && !launched} nudge={scrollNudge} />
+      {canFly && <Scene calm={calm} onReady={handleSceneReady} onFail={handleSceneFail} />}
 
+      {/* Arrival light. Driven by the launch sequence, not by React. */}
+      <div ref={lightRef} className="arrival-light pointer-events-none fixed inset-0 z-[5]" aria-hidden />
+
+      {/* Without WebGL there is no cockpit to sit in, so the page opens on the name */}
+      {canFly && <section id="hero" ref={heroRef} className="relative h-lvh w-full overflow-hidden">
+        <LaunchButton
+          onClick={() => handleLaunch(false)}
+          state={phase === "parked" ? "ready" : phase === "launch" ? "fired" : "hidden"}
+          nudge={nudge}
+        />
+
+        {/* Quiet options. iPhones ask before sharing motion, so tilt has its own control and LAUNCH stays popup-free */}
         <AnimatePresence>
-          {!bootDone && (
+          {phase === "parked" && (tiltOffer || reducedMotion) && (
             <motion.div
-              className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black"
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.8, ease: "easeInOut" }}
+              className="absolute left-1/2 top-[18%] z-10 flex -translate-x-1/2 flex-col items-center font-mono"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.8, delay: 1.2 } }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
             >
-              {/* Pulsing ring */}
-              <div className="boot-ring mb-8" />
-
-              {/* Boot text lines */}
-              <div className="font-mono text-xs sm:text-sm space-y-2 text-center">
-                {BOOT_LINES.map((line, i) => (
-                  <p
-                    key={line}
-                    className="boot-line text-glow-red/70"
-                    style={{
-                      animationDelay: sceneReady ? `${i * 350}ms` : "999s",
-                    }}
-                  >
-                    {line}
-                  </p>
-                ))}
-                {!sceneReady && (
-                  <p className="text-white/20 tracking-widest uppercase text-[10px] mt-4 boot-pulse">
-                    Initializing
-                  </p>
-                )}
-              </div>
+              {reducedMotion && (
+                <button type="button" className="cockpit-option" onClick={() => handleLaunch(true)}>
+                  LAUNCH WITHOUT WARP
+                </button>
+              )}
+              {tiltOffer && (
+                <button type="button" className="cockpit-option" onClick={enableTilt}>
+                  TILT TO LOOK
+                </button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
-      </section>
 
-      <div
-        className="relative z-10 flex flex-col items-center text-center px-6 py-20 transition-opacity duration-150"
-        style={{ opacity: Math.max(introZoom, scrollZoom) }}
-      >
+        {/* Black only until there is a view to show */}
+        <AnimatePresence>
+          {!sceneReady && (
+            <motion.div
+              className="absolute inset-0 z-20 bg-black"
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.1, ease: "easeInOut" }}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {(phase === "loading" || phase === "boot") && (
+            <motion.div
+              className="boot-readout absolute left-1/2 top-[56%] z-30 -translate-x-1/2 -translate-y-1/2 font-mono"
+              exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            >
+              {sceneReady ? (
+                BOOT_LINES.map((line, i) => (
+                  <p key={line} className="boot-line" style={{ animationDelay: `${Math.round((i + 0.4) * BOOT_LINE_MS)}ms` }}>
+                    {line}
+                  </p>
+                ))
+              ) : (
+                <p className="boot-wait">INITIALIZING</p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>}
+
+      {/* Where the launch lands: the name coming out of the sun's light */}
+      <div id={canFly ? undefined : "hero"} className="relative z-10 flex min-h-svh flex-col items-center justify-center px-6 py-20 text-center">
         <motion.h1
-          className="font-display tracking-wider glow-text-sun uppercase"
-          style={{ fontSize: "clamp(2.5rem, 10vw, 8rem)" }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 1, delay: 0.1 }}
+          ref={titleRef}
+          tabIndex={-1}
+          className="font-display tracking-wider glow-text-sun uppercase outline-none"
+          style={{ fontSize: "clamp(3.5rem, 15vw, 13rem)", lineHeight: 1 }}
+          initial={false}
+          animate={title}
+          variants={{
+            hidden: { opacity: 0, scale: 1.5, filter: "blur(22px)", transition: { duration: 0 } },
+            shown: {
+              opacity: 1,
+              scale: 1,
+              filter: "blur(0px)",
+              transition: { duration: 1.5, ease: EASE_OUT },
+            },
+          }}
         >
           <span className="sun-grain-text" aria-hidden="true">DANISH</span>
           DANISH
         </motion.h1>
-        <motion.p
-          className="font-mono text-lg sm:text-xl text-glow-red/90 mt-4"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, delay: 0.25 }}
-        >
-          Frontend @ respond.io
-        </motion.p>
-        <motion.p
-          className="text-white/60 text-sm sm:text-base max-w-md mt-6"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-        >
-          Building interfaces at the edge of the void.
-        </motion.p>
+        {[
+          { text: "Frontend @ respond.io", className: "font-mono text-lg sm:text-xl text-glow-red mt-6", delay: 0.7 },
+          {
+            text: "Building interfaces at the edge of the void.",
+            className: "text-white/75 text-base sm:text-lg max-w-md mt-4",
+            delay: 0.9,
+          },
+        ].map(({ text, className, delay }) => (
+          <motion.p
+            key={text}
+            className={className}
+            initial={false}
+            animate={title}
+            variants={{
+              hidden: { opacity: 0, y: 18, transition: { duration: 0 } },
+              shown: { opacity: 1, y: 0, transition: { duration: 0.9, delay, ease: EASE_OUT } },
+            }}
+          >
+            {text}
+          </motion.p>
+        ))}
+        <svg className="scroll-cue absolute bottom-10 max-md:bottom-24" width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="var(--glow-red)" strokeWidth="2" aria-hidden>
+          <path d="M2 2l11 10L24 2" />
+        </svg>
       </div>
     </>
   );
