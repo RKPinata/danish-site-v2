@@ -29,7 +29,7 @@ const SCREEN_FRAGMENT = /* glsl */ `
     float open = smoothstep(0.0, 0.7, uPower);
     float fromMiddle = abs(vUv.y - 0.5) * 2.0;
     float visible = 1.0 - smoothstep(open, open + 0.04, fromMiddle);
-    float line = (1.0 - open) * smoothstep(0.03, 0.0, fromMiddle) * step(0.001, uPower);
+    float line = (1.0 - open) * (1.0 - smoothstep(0.0, 0.03, fromMiddle)) * step(0.001, uPower);
 
     vec2 uv = vec2((vUv.x - 0.5) * uSpan + 0.5 + uShift, vUv.y);
     vec3 color = texture2D(uMap, uv, -0.6).rgb * uGain;
@@ -39,28 +39,28 @@ const SCREEN_FRAGMENT = /* glsl */ `
       float r = length(p);
       float disc = 1.0 - smoothstep(0.985, 1.0, r);
       float behind = fract((uSweep - atan(p.x, p.y)) / 6.28318);
-      float trail = pow(1.0 - behind, 5.0);
-      float edge = smoothstep(0.012, 0.0, behind * r);
+      float trail = pow(max(1.0 - behind, 0.0), 5.0);
+      float edge = (1.0 - smoothstep(0.0, 0.012, behind * r));
       color += disc * vec3(0.5, 0.022, 0.015) * trail;
       color += disc * vec3(1.2, 0.28, 0.2) * edge * step(0.06, r);
       for (int i = 0; i < 3; i++) {
         float age = fract((uSweep - uContacts[i].z) / 6.28318);
         float d = distance(p, uContacts[i].xy);
-        float ring = smoothstep(0.03, 0.0, abs(d - 0.07 - age * 0.3)) * exp(-age * 9.0);
-        color += vec3(1.3, 0.42, 0.34) * (smoothstep(0.075, 0.03, d) * (0.35 + 1.3 * exp(-age * 4.0)) + ring * 0.8);
+        float ring = (1.0 - smoothstep(0.0, 0.03, abs(d - 0.07 - age * 0.3))) * exp(-age * 9.0);
+        color += vec3(1.3, 0.42, 0.34) * ((1.0 - smoothstep(0.03, 0.075, d)) * (0.35 + 1.3 * exp(-age * 4.0)) + ring * 0.8);
       }
     #endif
 
     // Backlight: brighter towards the centre, with a slow refresh band
     vec2 c = vUv - 0.5;
     float vignette = 1.0 - dot(c, c) * 1.1;
-    float band = smoothstep(0.1, 0.0, abs(fract(vUv.y + uTime * 0.11) - 0.5)) * 0.012;
+    float band = (1.0 - smoothstep(0.0, 0.1, abs(fract(vUv.y + uTime * 0.11) - 0.5))) * 0.012;
     color += vec3(0.0135, 0.0016, 0.0013) * vignette + vec3(band, band * 0.15, band * 0.12);
     color = color * mix(0.72, 1.0, vignette) * visible * uPower + vec3(2.2, 0.7, 0.55) * line;
 
     // Cover glass: a soft diagonal reflection that slides as the head moves
     float facing = abs(dot(normalize(vView), normalize(vNormalView)));
-    float sheen = smoothstep(0.34, 0.0, abs(vUv.x * 0.7 + vUv.y * 0.5 - 0.78 + facing * 0.25));
+    float sheen = (1.0 - smoothstep(0.0, 0.34, abs(vUv.x * 0.7 + vUv.y * 0.5 - 0.78 + facing * 0.25)));
     color += vec3(0.0105, 0.0058, 0.0055) * sheen + vec3(0.0016, 0.0007, 0.0007);
 
     gl_FragColor = vec4(color, 1.0);

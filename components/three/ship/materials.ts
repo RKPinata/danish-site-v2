@@ -172,9 +172,9 @@ export function createGlassMaterial() {
     fragmentShader: /* glsl */ `
       uniform float uPower, uSteer;
       varying vec2 vUv;
-      float band(float x, float at, float width) { return smoothstep(width, 0.0, abs(x - at)); }
+      float band(float x, float at, float width) { return 1.0 - smoothstep(0.0, width, abs(x - at)); }
       void main() {
-        float low = pow(1.0 - vUv.y, 9.0);
+        float low = pow(max(1.0 - vUv.y, 0.0), 9.0);
         float d = vUv.x * 1.5 + vUv.y * 0.9 + uSteer * 0.12;
         float streaks = band(d, 0.52, 0.16) * 0.8 + band(d, 0.72, 0.035) + band(d, 1.78, 0.2) * 0.7 + band(d, 1.99, 0.03);
         vec3 color = vec3(0.022, 0.0015, 0.001) * low * uPower + vec3(0.0042, 0.003, 0.0028) * streaks * smoothstep(0.02, 0.5, vUv.y);
@@ -201,7 +201,7 @@ export function createStripMaterial() {
       uniform float uLevel, uPhase, uThrust, uWarp;
       varying vec2 vUv;
       void main() {
-        float pulse = pow(0.5 + 0.5 * cos(6.2832 * (vUv.x * 3.0 + uPhase)), 6.0);
+        float pulse = pow(max(0.5 + 0.5 * cos(6.2832 * (vUv.x * 3.0 + uPhase)), 0.0), 6.0);
         float glow = 5.0 + pulse * uThrust * 3.0 + uWarp * 2.6;
         vec3 color = mix(vec3(1.0, 0.0085, 0.006), vec3(1.0, 0.13, 0.09), clamp(pulse * uThrust * 0.5 + uWarp * 0.55, 0.0, 1.0));
         gl_FragColor = vec4(color * glow * uLevel + vec3(0.02, 0.003, 0.003), 1.0);

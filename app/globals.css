@@ -237,6 +237,18 @@ body.custom-cursor-active * {
   animation: scroll-cue 2.2s ease-in-out infinite;
 }
 
+.tilt-offer {
+  padding: 16px 20px;
+  color: rgba(255, 241, 238, 0.72);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  white-space: nowrap;
+}
+
+.tilt-offer:focus-visible {
+  outline: 1.5px solid #fff1ee;
+}
+
 /* LAUNCH control: one thin line and quiet lettering. Light is saved for hover. */
 @keyframes launch-glint {
   0%,

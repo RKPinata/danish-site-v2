@@ -1,98 +1,99 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { pointer } from "@/lib/pointer";
 
-const GYRO_LERP = 0.18;
-const GYRO_X_SCALE = 1 / 12;
-const GYRO_Y_SCALE = 1 / 12;
+/** Degrees of tilt, away from how the phone is being held, for a full look aside. */
+const TILT_RANGE = 16;
+/** Tilt never looks as far as a mouse can, so LAUNCH stays on a narrow screen. */
+const TILT_LIMIT = 0.6;
+/** "Straight ahead" follows the way the phone is held. Share per reading, at about 60 a second. */
+const RECENTRE = 0.006;
+const TILT_EASE = 0.18;
+const MOUSE_EASE = 0.15;
+/** Slow drift of the view until there is a mouse or tilt to follow. */
+const DRIFT = { x: 0.22, y: 0.16 };
 
-function isTouchDevice(): boolean {
-  if (typeof window === "undefined") return false;
-  return "ontouchstart" in window || navigator.maxTouchPoints > 0;
-}
+const limit = (value: number) => Math.max(-TILT_LIMIT, Math.min(TILT_LIMIT, value));
 
-function needsPermission(): boolean {
-  if (typeof window === "undefined" || !window.DeviceOrientationEvent) return false;
-  return typeof (window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }).requestPermission === "function";
+/** Only iPhones and iPads have this: they show a system popup before sharing motion. */
+function tiltPermission(): (() => Promise<string>) | undefined {
+  const api = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+  return api?.requestPermission?.bind(api);
 }
 
 /**
- * Writes smoothed pointer input to the shared `pointer` store.
- * R3F components read from `pointer` in useFrame — zero React re-renders.
+ * Writes smoothed pointer input to the shared `pointer` store, which useFrame loops read.
+ * `tiltOffer` is true when tilt needs a popup. Call `enableTilt` only from a control that
+ * says what it does: never from LAUNCH, where the popup would cover the flight.
  */
 export function usePointerInput() {
-  const mouseRef = useRef({ x: 0, y: 0 });
-  const gyroRef = useRef({ x: 0, y: 0 });
-  const gyroEnabledRef = useRef(!needsPermission());
-  const smoothingRef = useRef({ x: 0, y: 0 });
+  const [tiltOffer, setTiltOffer] = useState(false);
+  const listenRef = useRef(() => {});
 
   useEffect(() => {
-    const handleMouse = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      mouseRef.current = { x, y };
-    };
-    window.addEventListener("mousemove", handleMouse);
-    return () => window.removeEventListener("mousemove", handleMouse);
-  }, []);
-
-  useEffect(() => {
-    if (!isTouchDevice() || typeof window === "undefined" || !window.DeviceOrientationEvent) return;
-
-    const handleOrientation = (e: DeviceOrientationEvent) => {
-      if (!gyroEnabledRef.current) return;
-      const gamma = e.gamma ?? 0;
-      const beta = e.beta ?? 90;
-      const x = Math.max(-1, Math.min(1, gamma * GYRO_X_SCALE));
-      const y = Math.max(-1, Math.min(1, (90 - beta) * GYRO_Y_SCALE));
-      gyroRef.current = { x, y };
-    };
-
-    window.addEventListener("deviceorientation", handleOrientation);
-
-    let pendingRequest = false;
-    const onClick = async () => {
-      if (gyroEnabledRef.current || pendingRequest) return;
-      if (!needsPermission()) {
-        gyroEnabledRef.current = true;
-        return;
-      }
-      pendingRequest = true;
-      const DevOrient = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
-      if (DevOrient.requestPermission) {
-        try {
-          const state = await DevOrient.requestPermission();
-          gyroEnabledRef.current = state === "granted";
-        } catch { /* user dismissed */ }
-      }
-      pendingRequest = false;
-    };
-    window.addEventListener("click", onClick, { capture: true });
-    window.addEventListener("touchend", onClick, { capture: true });
-
-    return () => {
-      window.removeEventListener("deviceorientation", handleOrientation);
-      window.removeEventListener("click", onClick, true);
-      window.removeEventListener("touchend", onClick, true);
-    };
-  }, []);
-
-  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Phones send imitation mouse events after a tap. Only a device that can hover has a real one.
+    const canHover = window.matchMedia("(any-hover: hover)");
+    let mouse: { x: number; y: number } | null = null;
+    let tilt: { x: number; y: number } | null = null;
+    let held: { beta: number; gamma: number } | null = null;
     let raf = 0;
-    const tick = () => {
-      const useGyro = isTouchDevice() && gyroEnabledRef.current;
-      const target = useGyro ? gyroRef.current : mouseRef.current;
-      const s = smoothingRef.current;
-      const lerp = useGyro ? GYRO_LERP : 0.15;
-      s.x += (target.x - s.x) * lerp;
-      s.y += (target.y - s.y) * lerp;
-      pointer.x = s.x;
-      pointer.y = s.y;
-      raf = requestAnimationFrame(tick);
+    let active = true;
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || !canHover.matches) return;
+      mouse = { x: (e.clientX / window.innerWidth) * 2 - 1, y: 1 - (e.clientY / window.innerHeight) * 2 };
     };
+
+    const onTilt = ({ beta, gamma }: DeviceOrientationEvent) => {
+      if (beta === null || gamma === null) return;
+      held ??= { beta, gamma };
+      held.beta += (beta - held.beta) * RECENTRE;
+      held.gamma += (gamma - held.gamma) * RECENTRE;
+      tilt = { x: limit((gamma - held.gamma) / TILT_RANGE), y: limit((beta - held.beta) / TILT_RANGE) };
+    };
+
+    listenRef.current = () => {
+      if (active) window.addEventListener("deviceorientation", onTilt);
+    };
+
+    const ask = tiltPermission();
+    if (!ask) listenRef.current();
+    else {
+      // Without a tap this never shows the popup: it answers if the visitor already chose, and throws if not
+      ask()
+        .then((answer) => answer === "granted" && listenRef.current())
+        .catch(() => active && setTiltOffer(true));
+    }
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const t = now / 1000;
+      const still = { x: 0, y: 0 };
+      const drift = reducedMotion.matches ? still : { x: Math.sin(t * 0.37) * DRIFT.x, y: Math.sin(t * 0.23) * DRIFT.y };
+      const target = tilt ?? mouse ?? drift;
+      const ease = tilt ? TILT_EASE : MOUSE_EASE;
+      pointer.x += (target.x - pointer.x) * ease;
+      pointer.y += (target.y - pointer.y) * ease;
+    };
+
+    window.addEventListener("pointermove", onMove);
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      active = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("deviceorientation", onTilt);
+    };
   }, []);
 
+  const enableTilt = useCallback(() => {
+    setTiltOffer(false);
+    tiltPermission()?.()
+      .then((answer) => answer === "granted" && listenRef.current())
+      .catch(() => {});
+  }, []);
+
+  return { tiltOffer, enableTilt };
 }

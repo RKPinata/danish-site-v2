@@ -38,9 +38,9 @@ void main(){
     float core=exp(-d*d*90.)*2.2;
     float glow=exp(-d*7.5)*.3;
     float spikes=(exp(-abs(p.x)*34.)*exp(-abs(p.y)*4.5)+exp(-abs(p.y)*34.)*exp(-abs(p.x)*4.5))*.38;
-    light=(core+glow+spikes)*smoothstep(1.,.55,d);
+    light=(core+glow+spikes)*(1.-smoothstep(.55,1.,d));
   }else{
-    light=exp(-d*d*3.2)*smoothstep(1.,.6,d);
+    light=exp(-d*d*3.2)*(1.-smoothstep(.6,1.,d));
   }
   gl_FragColor=vec4(vColor*light,1.);
   #include <colorspace_fragment>

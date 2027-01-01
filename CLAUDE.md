@@ -51,6 +51,15 @@ Ask the owner:
 
 Only colours above 1.0 glow (bloom threshold), which keeps the screen text sharp.
 
+## Graphics on phones
+- One invalid pixel (NaN) blurred by the glow blacks out the whole screen, and Apple
+  chips produce them more easily. In shaders, never `pow()` a value that can dip below
+  zero, and never call `smoothstep(high, low, x)`. `PictureGuard.tsx` filters what slips through.
+- `Scene.tsx` also checks its own picture, and restarts after a lost graphics context.
+  Its `data-picture` attribute says what it had to give up.
+- iPhones show a popup before sharing tilt. Only the "TILT TO LOOK" control may ask for it,
+  never LAUNCH, or the popup covers the flight.
+
 ## Also worth knowing
 - The contact form does nothing when submitted, and four projects link to `#`.
 - `public/textures/jupiter.jpg` and `lib/github.ts` are not used anywhere.

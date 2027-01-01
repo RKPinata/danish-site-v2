@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { flight } from "@/lib/flight";
+import { BrokenPixelFilter } from "./PictureGuard";
 
 /** Just enough to smear the edges. More turns the white streaks into rainbows. */
 const WARP_FRINGE = 0.0014;
@@ -30,6 +31,7 @@ export const Effects = memo(function Effects({ enabled, multisampling }: Effects
 
   return (
     <EffectComposer enabled={enabled} multisampling={multisampling}>
+      <BrokenPixelFilter />
       {/* Threshold 1: only light sources bloom, so screen text stays crisp */}
       <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.6} radius={0.72} />
       <ChromaticAberration ref={holdFringe} offset={NO_FRINGE} radialModulation modulationOffset={0.2} />

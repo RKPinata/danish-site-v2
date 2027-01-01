@@ -28,7 +28,7 @@ varying vec2 vPos;
 ${NOISE_GLSL}
 void main(){
   float r=length(vPos);
-  float edge=smoothstep(${REACH.toFixed(1)},${(REACH * 0.35).toFixed(1)},r);
+  float edge=1.-smoothstep(${(REACH * 0.35).toFixed(2)},${REACH.toFixed(1)},r);
   if(edge<=0.||uSun<=.001) discard;
   vec2 dir=vPos/max(r,.0001);
   float beyond=max(r-1.,0.);
@@ -57,7 +57,7 @@ void main(){
   color+=max(corona,0.)*mix(vec3(1.2,.86,.6),vec3(1.05,.16,.08),smoothstep(0.,.9,beyond));
 
   // Rays: soft spokes that drift and breathe
-  float spokes=pow(.5+.5*snoise(vec3(dir*3.2,uTime*.045)),3.)+.45*pow(.5+.5*snoise(vec3(dir*9.,uTime*.06+4.)),4.);
+  float spokes=pow(max(.5+.5*snoise(vec3(dir*3.2,uTime*.045)),0.),3.)+.45*pow(max(.5+.5*snoise(vec3(dir*9.,uTime*.06+4.)),0.),4.);
   color+=spokes*exp(-beyond*.72)*smoothstep(.95,1.5,r)*vec3(.5,.085,.05)*(.5+uThrust*.5);
 
   // Glare: wide soft halo, warm inside and deep red at its edge

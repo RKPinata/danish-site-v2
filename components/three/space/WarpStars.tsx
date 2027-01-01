@@ -61,7 +61,7 @@ void main(){
   vSegment=vec2(t*len+(t*2.-1.)*reach,position.x*reach)/width;
   vLength=len/width;
 
-  float fade=smoothstep(-${DEPTH.toFixed(1)},-${(DEPTH * 0.72).toFixed(1)},z)*smoothstep(-.5,-5.,z);
+  float fade=smoothstep(-${DEPTH.toFixed(1)},-${(DEPTH * 0.72).toFixed(1)},z)*(1.-smoothstep(-5.,-.5,z));
   vColor=mix(aCalm,aHot*1.9,smoothstep(.1,.7,uWarp))*light*fade*uDim*(1.+uThrust*.5);
 }`;
 
@@ -72,7 +72,7 @@ varying vec3 vColor;
 void main(){
   float s=clamp(vSegment.x,0.,vLength);
   float d=length(vSegment-vec2(s,0.));
-  float trail=mix(1.,pow(1.-s/max(vLength,.001),1.4),clamp(vLength*.15,0.,1.));
+  float trail=mix(1.,pow(max(1.-s/max(vLength,.001),0.),1.4),clamp(vLength*.15,0.,1.));
   gl_FragColor=vec4(vColor*exp(-d*d*1.5)*trail,1.);
   #include <colorspace_fragment>
 }`;

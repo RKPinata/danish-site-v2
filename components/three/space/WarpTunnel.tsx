@@ -32,7 +32,7 @@ void main(){
   float energy=smoothstep(-.15,1.1,broad*.55+fine*.5+thread*.35);
   vec3 color=mix(vec3(.55,.012,.016),vec3(1.3,.11,.05),smoothstep(.12,.6,energy));
   color=mix(color,vec3(2.,1.35,1.05),smoothstep(.66,1.,energy));
-  float ends=smoothstep(.006,.05,ahead)*smoothstep(1.,.3,ahead);
+  float ends=smoothstep(.006,.05,ahead)*(1.-smoothstep(.3,1.,ahead));
   gl_FragColor=vec4(color*energy*ends*smoothstep(.3,.9,uWarp)*.9,1.);
   #include <colorspace_fragment>
 }`;

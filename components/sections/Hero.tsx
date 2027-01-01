@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type Lenis from "lenis";
 import { AnimatePresence, motion } from "framer-motion";
 import { LaunchButton } from "@/components/ui/LaunchButton";
@@ -43,10 +43,17 @@ export function Hero({ lenisRef }: HeroProps) {
   const [sceneReady, setSceneReady] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [arrived, setArrived] = useState(false);
-  const canFly = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
-  usePointerInput();
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const canFly = useSyncExternalStore(subscribeNever, hasWebGL, () => true) && !sceneFailed;
+  const { tiltOffer, enableTilt } = usePointerInput();
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleSceneFail = useCallback(() => setSceneFailed(true), []);
+
+  // The cockpit screen is about to go. Anyone already reading below it stays where they are.
+  useLayoutEffect(() => {
+    if (sceneFailed && window.scrollY > 0) window.scrollBy({ top: -window.innerHeight, behavior: "instant" });
+  }, [sceneFailed]);
 
   const handleNudge = useCallback(() => {
     setNudge(true);
@@ -64,7 +71,7 @@ export function Hero({ lenisRef }: HeroProps) {
     heroRef,
     lightRef,
     lenisRef,
-    ready: sceneReady,
+    ready: sceneReady && canFly,
     onNudge: handleNudge,
     onArrive: handleArrive,
   });
@@ -80,7 +87,7 @@ export function Hero({ lenisRef }: HeroProps) {
 
   return (
     <>
-      {canFly && <Scene calm={calm} onReady={handleSceneReady} />}
+      {canFly && <Scene calm={calm} onReady={handleSceneReady} onFail={handleSceneFail} />}
 
       {/* Arrival light. Driven by the launch sequence, not by React. */}
       <div ref={lightRef} className="arrival-light pointer-events-none fixed inset-0 z-[5]" aria-hidden />
@@ -92,6 +99,22 @@ export function Hero({ lenisRef }: HeroProps) {
           state={phase === "parked" ? "ready" : phase === "launch" ? "fired" : "hidden"}
           nudge={nudge}
         />
+
+        {/* iPhones ask before sharing motion, so tilt is offered on its own and LAUNCH stays popup-free */}
+        <AnimatePresence>
+          {tiltOffer && phase === "parked" && (
+            <motion.button
+              type="button"
+              onClick={enableTilt}
+              className="tilt-offer absolute left-1/2 top-[18%] z-10 -translate-x-1/2 font-mono"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.8, delay: 1.2 } }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            >
+              TILT TO LOOK
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* Black only until there is a view to show */}
         <AnimatePresence>

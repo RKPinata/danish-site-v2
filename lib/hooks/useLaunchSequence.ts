@@ -48,7 +48,8 @@ type Options = {
 
 /** The only writer of `flight`. One loop drives boot, launch, arrival and the trip back. */
 export function useLaunchSequence({ heroRef, lightRef, lenisRef, ready, onNudge, onArrive }: Options) {
-  const [phase, setPhase] = useState<FlightPhase>("loading");
+  const [flightPhase, setPhase] = useState<FlightPhase>("loading");
+  const phase = ready ? flightPhase : "loading";
   /** True when only the quiet sky is on screen and rendering can slow down. */
   const [calm, setCalm] = useState(false);
   const phaseRef = useRef<FlightPhase>("loading");
