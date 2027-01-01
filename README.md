@@ -1,58 +1,36 @@
-# Danish
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-A portfolio in which one star runs through the whole page. Every job is a planet crossing its face, the star dims a little each time, and the page ends in a total eclipse.
+## Getting Started
 
-## Changing the content
-
-Everything the site says is in [`content/site.ts`](content/site.ts).
-
-**Adding a job.** Put it in `experience`:
-
-```ts
-{
-  company: "New Place",
-  role: "Senior Frontend Engineer",
-  start: "2027-01",
-  // end: "2028-06",         leave out while you work there
-  // summary: "One or two sentences.",
-  // url: "https://example.com",
-}
-```
-
-Remember to give the previous job an `end`. A date in the wrong format, or an end before its start, stops the build with a message. The rest follows from the dates: the planet and its size (longer job, bigger planet), the dip in the light curve, the length of the scroll, "Present", and the job named under your name at the top.
-
-The planet is picked for you. To choose one, add `planet: "ringed"`, or `"gas"`, `"ocean"`, `"ice"`, `"lava"`, `"rock"`.
-
-**Adding an email.** Fill in `contact.email` and it becomes the first link in the eclipse.
-
-## Running it
+First, run the development server:
 
 ```bash
-pnpm install
-```
-
-```bash
+npm run dev
+# or
+yarn dev
+# or
 pnpm dev
+# or
+bun dev
 ```
 
-This serves over HTTPS, so the first run may ask for your password to install a local certificate. `npx next dev` skips that.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## How it works
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-| File | Job |
-| --- | --- |
-| `lib/cosmos/career.ts` | Turns job dates into planets, and works out how much light each one blocks |
-| `lib/cosmos/lightcurve.ts` | Draws that as the timeline |
-| `lib/cosmos/choreography.ts` | Where the star, planet and Moon are at any scroll position |
-| `lib/cosmos/shaders/` | The star, its corona and the planets, drawn in one full-screen WebGL pass |
-| `lib/cosmos/flips.ts` | Makes text change colour exactly at the star's edge |
-| `lib/cosmos/engine.ts` | The frame loop: scroll, cursor, layout, fallbacks |
-| `lib/cosmos/quality.ts` | Finds the sharpest resolution the machine can keep up with |
-| `lib/cosmos/palette.ts`, `planets.ts` | The colours |
-| `lib/display.ts` | Sizes the big type so any name fits |
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-Wrap any new text in `<Flip>` so it stays readable both on the star and off it.
+## Learn More
 
-The renderer lowers its resolution on slow machines. `?best` in the address turns that off, which is handy for screenshots. Reduced-motion visitors get crossfades instead of travel, browsers without WebGL get a flat star, and the page reads normally without JavaScript.
+To learn more about Next.js, take a look at the following resources:
 
-The page rebuilds once a day so that "Present" and the years of experience stay true.
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
