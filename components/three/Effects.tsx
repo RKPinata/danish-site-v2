@@ -13,9 +13,10 @@ const NO_FRINGE = new THREE.Vector2(0, 0);
 type EffectsProps = {
   /** Off while cruising: nothing behind the page glows enough to need it. */
   enabled: boolean;
+  multisampling: number;
 };
 
-export const Effects = memo(function Effects({ enabled }: EffectsProps) {
+export const Effects = memo(function Effects({ enabled, multisampling }: EffectsProps) {
   const fringeRef = useRef<{ offset: THREE.Vector2 } | null>(null);
   // Must be a callback: the library serialises its props, and a ref object holding the effect is circular
   const holdFringe = useCallback((effect: { offset: THREE.Vector2 } | null) => {
@@ -28,7 +29,7 @@ export const Effects = memo(function Effects({ enabled }: EffectsProps) {
   });
 
   return (
-    <EffectComposer enabled={enabled} multisampling={4}>
+    <EffectComposer enabled={enabled} multisampling={multisampling}>
       {/* Threshold 1: only light sources bloom, so screen text stays crisp */}
       <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.15} intensity={0.6} radius={0.72} />
       <ChromaticAberration ref={holdFringe} offset={NO_FRINGE} radialModulation modulationOffset={0.2} />

@@ -11,8 +11,7 @@ const WIDTH_SLOPE = 0.38;
 const MIN_WIDTH = 196;
 const MAX_WIDTH = 330;
 
-const OUTER = "4,75 50,8 250,8 296,75 250,142 50,142";
-const INNER = "20,75 58,20 242,20 280,75 242,130 58,130";
+const FRAME = "1,36 25,1 275,1 299,36 275,71 25,71";
 
 export type LaunchState = "hidden" | "ready" | "fired";
 
@@ -23,14 +22,14 @@ type LaunchButtonProps = {
 };
 
 const MOTION = {
-  hidden: { opacity: 0, scale: 0.86, y: 14 },
-  ready: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const } },
-  // Swells, then shoots ahead into the sun
+  hidden: { opacity: 0, scaleX: 1, scaleY: 1, transition: { duration: 0.2 } },
+  ready: { opacity: 1, scaleX: 1, scaleY: 1, transition: { duration: 1.2, ease: [0.16, 1, 0.3, 1] as const } },
+  // Closes into a line of light along the horizon
   fired: {
     opacity: [1, 1, 0],
-    scale: [1, 1.14, 0.12],
-    y: [0, 4, -96],
-    transition: { duration: 0.62, times: [0, 0.3, 1], ease: "easeIn" as const },
+    scaleX: [1, 1.08, 1.7],
+    scaleY: [1, 0.04, 0.02],
+    transition: { duration: 0.6, times: [0, 0.5, 1], ease: "easeInOut" as const },
   },
 };
 
@@ -72,43 +71,24 @@ export function LaunchButton({ onClick, state, nudge }: LaunchButtonProps) {
           aria-label="Launch: fly to the content"
           aria-hidden={!ready}
         >
-          <svg viewBox="0 0 300 150" className="block w-full overflow-visible" fill="none" aria-hidden>
+          <svg viewBox="0 0 300 72" className="block w-full overflow-visible" fill="none" aria-hidden>
             <defs>
-              <linearGradient id="launch-glass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#260a0a" stopOpacity="0.94" />
-                <stop offset="55%" stopColor="#0c0303" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#3a0b0b" stopOpacity="0.94" />
-              </linearGradient>
-              <linearGradient id="launch-heat" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ff6a55" />
-                <stop offset="100%" stopColor="#ff2a2a" />
-              </linearGradient>
-              <linearGradient id="launch-rim" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffd9cf" />
-                <stop offset="35%" stopColor="#ff4a3d" />
-                <stop offset="100%" stopColor="#a81818" />
-              </linearGradient>
-              <linearGradient id="launch-beam" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ff3333" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#ff3333" stopOpacity="0" />
+              <linearGradient id="launch-horizon" gradientUnits="userSpaceOnUse" x1="-80" y1="0" x2="-10" y2="0">
+                <stop offset="0%" stopColor="#ff6a55" stopOpacity="0" />
+                <stop offset="100%" stopColor="#ff6a55" stopOpacity="0.9" />
               </linearGradient>
             </defs>
 
-            {/* Light cone from the projector on the dashboard */}
-            <path d="M50 142 H250 L172 212 H128 Z" fill="url(#launch-beam)" />
+            {/* Echoes the sun's lens streak */}
+            <path id="launch-line" className="launch-line" d="M-80 35.5 h70 v1 h-70 z" fill="url(#launch-horizon)" />
+            <use href="#launch-line" transform="translate(300 0) scale(-1 1)" />
 
-            <polygon className="launch-focus" points="-10,75 43,-3 257,-3 310,75 257,153 43,153" />
-            <polygon points={OUTER} fill="url(#launch-glass)" stroke="#5a1a1a" strokeWidth="1.5" />
-            {/* Segments that run around the frame */}
-            <polygon className="launch-runner" points={OUTER} pathLength={120} />
-            <polygon points={INNER} fill="url(#launch-heat)" className="launch-fill" />
-            <polygon points={INNER} stroke="url(#launch-rim)" strokeWidth="2.5" />
-
-            <g className="launch-ink" strokeWidth="4" strokeLinecap="square">
-              <path className="launch-chevron-left" d="M46 62 l10 13 l-10 13" />
-              <path className="launch-chevron-right" d="M254 62 l-10 13 l10 13" />
-            </g>
-            <text className="launch-label" x="153" y="87" textAnchor="middle">
+            <polygon className="launch-focus" points="-9,36 20,-7 280,-7 309,36 280,79 20,79" />
+            <polygon className="launch-frame" points={FRAME} />
+            {/* A single glint that travels the outline */}
+            <polygon className="launch-glint" points={FRAME} pathLength={100} />
+            {/* x is nudged by half the letter spacing, which also trails the last letter */}
+            <text className="launch-label" x="154.5" y="43.5" textAnchor="middle">
               LAUNCH
             </text>
           </svg>

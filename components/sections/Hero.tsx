@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef, useState, type RefObject } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type Lenis from "lenis";
 import { AnimatePresence, motion } from "framer-motion";
 import { LaunchButton } from "@/components/ui/LaunchButton";
@@ -24,6 +24,13 @@ const NUDGE_MS = 1200;
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
+let webglSupport: boolean | undefined;
+function hasWebGL() {
+  webglSupport ??= !!document.createElement("canvas").getContext("webgl2");
+  return webglSupport;
+}
+const subscribeNever = () => () => {};
+
 type HeroProps = {
   lenisRef: RefObject<Lenis | null>;
 };
@@ -36,6 +43,7 @@ export function Hero({ lenisRef }: HeroProps) {
   const [sceneReady, setSceneReady] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [arrived, setArrived] = useState(false);
+  const canFly = useSyncExternalStore(subscribeNever, hasWebGL, () => true);
   usePointerInput();
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
@@ -72,12 +80,13 @@ export function Hero({ lenisRef }: HeroProps) {
 
   return (
     <>
-      <Scene calm={calm} onReady={handleSceneReady} />
+      {canFly && <Scene calm={calm} onReady={handleSceneReady} />}
 
       {/* Arrival light. Driven by the launch sequence, not by React. */}
       <div ref={lightRef} className="arrival-light pointer-events-none fixed inset-0 z-[5]" aria-hidden />
 
-      <section id="hero" ref={heroRef} className="relative h-lvh w-full overflow-hidden">
+      {/* Without WebGL there is no cockpit to sit in, so the page opens on the name */}
+      {canFly && <section id="hero" ref={heroRef} className="relative h-lvh w-full overflow-hidden">
         <LaunchButton
           onClick={handleLaunch}
           state={phase === "parked" ? "ready" : phase === "launch" ? "fired" : "hidden"}
@@ -113,10 +122,10 @@ export function Hero({ lenisRef }: HeroProps) {
             </motion.div>
           )}
         </AnimatePresence>
-      </section>
+      </section>}
 
       {/* Where the launch lands: the name coming out of the sun's light */}
-      <div className="relative z-10 flex min-h-svh flex-col items-center justify-center px-6 py-20 text-center">
+      <div id={canFly ? undefined : "hero"} className="relative z-10 flex min-h-svh flex-col items-center justify-center px-6 py-20 text-center">
         <motion.h1
           ref={titleRef}
           tabIndex={-1}
