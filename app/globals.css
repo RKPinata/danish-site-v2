@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The design skill's files mention classes the site does not use */
+@source not "../.claude";
 
 :root {
   --background: #000000;
