@@ -26,6 +26,8 @@ export function getYearsOfExperience(): string {
 export type Project = {
   id: string;
   title: string;
+  /** Shown instead of the title. Put the file in `public/projects`. */
+  logo?: { src: string; width: number; height: number };
   tagline: string;
   description: string;
   tech: string[];
@@ -39,13 +41,14 @@ export const PROJECTS: Project[] = [
   {
     id: "xeno",
     title: "xeno",
-    tagline: "Reactive state for Godot 4",
+    logo: { src: "/projects/xeno.svg", width: 184, height: 64 },
+    tagline: "Game UI that updates itself",
     description:
-      "Write what a health bar, a label or a menu shows, and xeno keeps it up to date. No setters, no signals to wire up, and about as fast as updating the label by hand.",
-    tech: ["Godot 4.5+", "GDScript", "Native core", "Open source"],
+      "My open source addon for Godot 4. You write what a health bar, a label or a menu shows, and xeno keeps it up to date. There are no setters or signals to wire up, and it runs about as fast as updating the label by hand.",
+    tech: ["Godot 4.5+", "GDScript", "Native core", "MIT license"],
     links: [
-      { label: "Website", href: "https://xeno-gd.vercel.app" },
-      { label: "GitHub", href: "https://github.com/RKPinata/xeno-gd" },
+      { label: "Visit the xeno site", href: "https://xeno-gd.vercel.app" },
+      { label: "Read the code on GitHub", href: "https://github.com/RKPinata/xeno-gd" },
     ],
     code: [
       {
@@ -79,37 +82,96 @@ func _ready():
   },
 ];
 
-export const EXPERIENCE = [
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Months counted from year 0, so the distance between two dates is a subtraction. */
+export function monthIndex(yearMonth: string): number {
+  const [year, month] = yearMonth.split("-").map(Number);
+  return year * 12 + month - 1;
+}
+
+export function monthParts(index: number) {
+  return { month: MONTH_NAMES[index % 12], year: Math.floor(index / 12) };
+}
+
+function formatMonth(yearMonth: string): string {
+  const { month, year } = monthParts(monthIndex(yearMonth));
+  return `${month} ${year}`;
+}
+
+type Job = {
+  company: string;
+  role: string;
+  /** "YYYY-MM" */
+  start: string;
+  /** "YYYY-MM", the last month there. Leave it out for the current job. */
+  end?: string;
+  summary?: string;
+  highlights: { title: string; text: string }[];
+};
+
+/** Newest first. The facts come from docs/Muhammad_Danish_Product_Frontend_CV.pdf. */
+const JOBS: Job[] = [
   {
     company: "respond.io",
     role: "Frontend Developer",
-    period: "Mar 2025 – Present",
+    start: "2025-03",
+    summary: "A customer messaging platform with AI agents that chat, call and book meetings.",
+    highlights: [
+      {
+        title: "AI Agents and Workflows",
+        text: "I own the frontend. I've been shipping it since the first launch, and have led releases from technical plan to deployment.",
+      },
+      {
+        title: "Release quality",
+        text: "I set how frontend and QA share testing, and built a team of Claude Code agents that plan, write and review the tests.",
+      },
+      {
+        title: "Feature flags",
+        text: "I redesigned them to run on the backend instead of the browser, and now lead the rollout to every product team.",
+      },
+      {
+        title: "Calendars",
+        text: "I built one shared frontend for Google Calendar, Calendly and Cal.com, each with its own sign-in and meeting data.",
+      },
+    ],
   },
   {
     company: "Snappymob",
     role: "Software Engineer",
-    period: "Jul 2023 – Feb 2025",
+    start: "2023-07",
+    end: "2025-02",
+    highlights: [
+      {
+        title: "Cash advance",
+        text: "I led core features of MoneyLion's cash advance product with React, Next.js and TypeScript.",
+      },
+      {
+        title: "Access control",
+        text: "I built the authentication and access control APIs with NestJS and PostgreSQL, and introduced feature flags.",
+      },
+    ],
   },
   {
     company: "Furtory",
     role: "Frontend Engineer",
-    period: "Mar 2023 – May 2023",
-  },
-  {
-    company: "Doctorate Support Group (DSG)",
-    role: "Web Dev Intern",
-    period: "Feb 2022 – Apr 2022",
-  },
-  {
-    company: "UNS Electrical",
-    role: "Frontend Dev Intern",
-    period: "Aug 2021 – Dec 2021",
+    start: "2023-03",
+    end: "2023-05",
+    highlights: [
+      { title: "Video calling", text: "I built it with React and Sendbird." },
+      { title: "Pet store app", text: "I co-developed it in React Native." },
+    ],
   },
 ];
 
+export const EXPERIENCE = JOBS.map((job) => ({
+  ...job,
+  period: `${formatMonth(job.start)} – ${job.end ? formatMonth(job.end) : "Present"}`,
+}));
+
 export const NAV_SECTIONS = [
-  { id: "hero", label: "// HERO" },
-  { id: "about", label: "// ABOUT" },
-  { id: "projects", label: "// WORK" },
-  { id: "contact", label: "// CONTACT" },
+  { id: "hero", label: "Cockpit" },
+  { id: "about", label: "About" },
+  { id: "projects", label: "Work" },
+  { id: "contact", label: "Contact" },
 ];

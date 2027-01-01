@@ -32,4 +32,4 @@ export const STACK = [
 export const FLIGHT_LOG = EXPERIENCE;
 
 /** Radar contacts: the sections ahead of you. The first one (the hero) is where you are sitting. */
-export const SECTORS_AHEAD = NAV_SECTIONS.slice(1).map(({ label }) => label.replace("// ", ""));
+export const SECTORS_AHEAD = NAV_SECTIONS.slice(1).map(({ label }) => label.toUpperCase());

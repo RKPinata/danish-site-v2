@@ -13,6 +13,12 @@
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 80, 80, 0.1);
   --vercel-red: #ff0000;
+  /* Text on the black sky, brightest first. Ember is the accent: it reads better small than glow-red. */
+  --rose: #e8d0cc;
+  --dusk: #b98f89;
+  --ember: #ff6a55;
+  --hairline: rgba(255, 150, 135, 0.2);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -25,16 +31,38 @@
   --color-star-white: var(--star-white);
   --color-glow-red: var(--glow-red);
   --color-glow-orange: var(--glow-orange);
-  --font-sans: var(--font-space-grotesk);
+  --color-rose: var(--rose);
+  --color-dusk: var(--dusk);
+  --color-ember: var(--ember);
+  --font-sans: var(--font-mona-sans);
   --font-mono: var(--font-jetbrains-mono);
   --font-display: var(--font-wild-world);
   --color-vercel-red: var(--vercel-red);
+
+  /* Type roles: statement (headings), lead, copy. Company and person names use Wild World. */
+  --text-statement: clamp(2.125rem, 1.3rem + 3.3vw, 4rem);
+  --text-statement--line-height: 1.08;
+  --text-lead: clamp(1.25rem, 1.08rem + 0.68vw, 1.625rem);
+  --text-lead--line-height: 1.4;
+  --text-copy: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-copy--line-height: 1.65;
 }
 
 html,
 body {
   overflow-x: hidden;
   scrollbar-width: none;
+}
+
+/* Hidden would turn these into scroll boxes of their own, and nothing inside could be sticky */
+body,
+main {
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--ember);
+  color: #000;
 }
 
 html::-webkit-scrollbar,
@@ -45,7 +73,39 @@ body::-webkit-scrollbar {
 body {
   background: var(--space-black);
   color: var(--star-white);
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-family: var(--font-mona-sans), system-ui, sans-serif;
+}
+
+p,
+dd {
+  text-wrap: pretty;
+}
+
+.statement {
+  font-size: var(--text-statement);
+  line-height: var(--text-statement--line-height);
+  font-weight: 600;
+  font-stretch: 114%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Only content that starts below the screen waits for its turn, so nothing visible blinks out */
+[data-reveal] {
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    translate 0.9s var(--ease-out-expo);
+}
+
+[data-reveal="waiting"] {
+  opacity: 0;
+  translate: 0 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="waiting"] {
+    translate: none;
+  }
 }
 
 /* Hide system cursor everywhere when custom cursor is active (e.g. over buttons/links) */
@@ -97,42 +157,19 @@ body.custom-cursor-active * {
     0 0 100px rgba(255, 0, 0, 0.1);
 }
 
-/* Sun-glow name treatment */
-@keyframes sun-breathe {
-  0%,
-  100% {
-    text-shadow:
-      0 0 4px #fff,
-      0 0 14px rgba(255, 255, 255, 0.6),
-      0 0 30px rgba(255, 252, 245, 0.3),
-      0 0 60px rgba(255, 245, 225, 0.12);
-  }
-  50% {
-    text-shadow:
-      0 0 6px #fff,
-      0 0 20px rgba(255, 255, 255, 0.75),
-      0 0 40px rgba(255, 252, 245, 0.4),
-      0 0 80px rgba(255, 245, 225, 0.18);
-  }
-}
-
-.glow-text-sun {
+/* The name, lit from behind by the sun you just flew through: sharp letters, light only around them */
+.name {
+  font-family: var(--font-wild-world);
+  font-size: clamp(3rem, 16.4vw, 15rem);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  margin-right: -0.04em;
+  text-align: center;
   color: #fffdf9;
-  position: relative;
-  animation: sun-breathe 4s ease-in-out infinite;
-}
-
-.sun-grain-text {
-  position: absolute;
-  inset: 0;
-  color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-size: 120px 120px;
-  background-clip: text;
-  -webkit-background-clip: text;
-  opacity: 0.18;
-  pointer-events: none;
-  animation: grain-drift 0.5s steps(4) infinite;
+  outline: none;
+  text-shadow:
+    0 0 0.22em rgba(255, 176, 148, 0.34),
+    0 0 0.7em rgba(255, 74, 52, 0.4);
 }
 
 .glow-border:hover {
@@ -145,24 +182,6 @@ body.custom-cursor-active * {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(12px);
-}
-
-@keyframes grain-drift {
-  0% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-2px, 3px);
-  }
-  50% {
-    transform: translate(3px, -1px);
-  }
-  75% {
-    transform: translate(-1px, -2px);
-  }
-  100% {
-    transform: translate(2px, 1px);
-  }
 }
 
 /* Boot readout, shown over the cockpit as it wakes up */

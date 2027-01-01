@@ -156,48 +156,47 @@ export function Hero({ lenisRef }: HeroProps) {
       </section>}
 
       {/* Where the launch lands: the name coming out of the sun's light */}
-      <div id={canFly ? undefined : "hero"} className="relative z-10 flex min-h-svh flex-col items-center justify-center px-6 py-20 text-center">
-        <motion.h1
-          ref={titleRef}
-          tabIndex={-1}
-          className="font-display tracking-wider glow-text-sun uppercase outline-none"
-          style={{ fontSize: "clamp(3.5rem, 15vw, 13rem)", lineHeight: 1 }}
-          initial={false}
-          animate={title}
-          variants={{
-            hidden: { opacity: 0, scale: 1.5, filter: "blur(22px)", transition: { duration: 0 } },
-            shown: {
-              opacity: 1,
-              scale: 1,
-              filter: "blur(0px)",
-              transition: { duration: 1.5, ease: EASE_OUT },
-            },
-          }}
-        >
-          <span className="sun-grain-text" aria-hidden="true">DANISH</span>
-          DANISH
-        </motion.h1>
-        {[
-          { text: "Frontend @ respond.io", className: "font-mono text-lg sm:text-xl text-glow-red mt-6", delay: 0.7 },
-          {
-            text: "Building interfaces at the edge of the void.",
-            className: "text-white/75 text-base sm:text-lg max-w-md mt-4",
-            delay: 0.9,
-          },
-        ].map(({ text, className, delay }) => (
-          <motion.p
-            key={text}
-            className={className}
+      <div id={canFly ? undefined : "hero"} className="relative z-10 flex min-h-svh flex-col items-center justify-center px-6 py-20">
+        {/* As wide as the name, so the line below can hang from both of its edges */}
+        <div className="w-fit">
+          <motion.h1
+            ref={titleRef}
+            tabIndex={-1}
+            className="name"
             initial={false}
             animate={title}
             variants={{
-              hidden: { opacity: 0, y: 18, transition: { duration: 0 } },
-              shown: { opacity: 1, y: 0, transition: { duration: 0.9, delay, ease: EASE_OUT } },
+              hidden: { opacity: 0, scale: 1.5, filter: "blur(22px)", transition: { duration: 0 } },
+              shown: {
+                opacity: 1,
+                scale: 1,
+                filter: "blur(0px)",
+                transition: { duration: 1.5, ease: EASE_OUT },
+              },
             }}
           >
-            {text}
-          </motion.p>
-        ))}
+            DANISH
+          </motion.h1>
+          <div className="mt-8 flex flex-col items-center gap-x-10 gap-y-2 text-center text-lead font-medium font-stretch-semi-expanded lg:mt-10 lg:flex-row lg:justify-between">
+            {[
+              { text: "Product frontend engineer", className: "", delay: 0.7 },
+              { text: "AI Agents and Workflows at respond.io", className: "text-ember", delay: 0.9 },
+            ].map(({ text, className, delay }) => (
+              <motion.p
+                key={text}
+                className={className}
+                initial={false}
+                animate={title}
+                variants={{
+                  hidden: { opacity: 0, y: 18, transition: { duration: 0 } },
+                  shown: { opacity: 1, y: 0, transition: { duration: 0.9, delay, ease: EASE_OUT } },
+                }}
+              >
+                {text}
+              </motion.p>
+            ))}
+          </div>
+        </div>
         <svg className="scroll-cue absolute bottom-10 max-md:bottom-24" width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="var(--glow-red)" strokeWidth="2" aria-hidden>
           <path d="M2 2l11 10L24 2" />
         </svg>
