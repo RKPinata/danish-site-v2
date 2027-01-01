@@ -58,8 +58,7 @@ Only colours above 1.0 glow (bloom threshold), which keeps the screen text sharp
 - `Scene.tsx` also checks its own picture, and restarts after a lost graphics context.
   Its `data-picture` attribute says what it had to give up.
 - LAUNCH always plays the full warp, even with the Reduce Motion setting on (owner's decision).
-  With it on, a quiet "LAUNCH WITHOUT WARP" option appears as well.
-- iPhones show a popup before sharing tilt. Only the "TILT TO LOOK" control may ask for it,
+- iPhones show a popup before sharing tilt. Only the small phone icon may ask for it,
   never LAUNCH, or the popup covers the flight.
 
 ## Also worth knowing
