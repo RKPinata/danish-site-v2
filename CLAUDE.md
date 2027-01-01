@@ -19,15 +19,17 @@ with planets crossing it). The owner said it changed too much, and it was
 reverted. Do not bring it back. It is in git history at `e16fe58`.
 
 ## Work to show
-- **Showcase project for now: xeno-gd**, https://github.com/RKPinata/xeno-gd. The
-  owner has more projects, but asked for this one first. It is not on the site
-  yet. Read its README before writing about it.
+- **Showcase project for now: xeno-gd**, https://github.com/RKPinata/xeno-gd. It
+  **replaces** the whole project list in `lib/constants.ts` (owner's decision, not
+  done yet). They have more projects to add later, so keep the list easy to extend.
+  Reactive state for Godot 4, site at https://xeno-gd.vercel.app. Read its README
+  before writing about it.
 - **The CV is the source of truth for jobs**: `docs/Muhammad_Danish_Product_Frontend_CV.pdf`.
   The site's copy has not been updated from it yet.
+- **Snappymob ended in Feb 2025**, as the site already says. The owner was fairly
+  but not fully sure. The CV says Mar 2025, so leave the site as it is.
 
 Ask the owner:
-- Does xeno-gd replace the current project list or lead it?
-- The site says Snappymob ended in Feb 2025, the CV says Mar 2025. Which is right?
 - The CV leaves out the two internships the site lists. Keep them?
 - Before putting the CV's company figures, phone number or email on the site itself.
 
