@@ -1,89 +1,67 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
 import { SectionReveal } from "@/components/ui/SectionReveal";
 import { GlowInput } from "@/components/ui/GlowInput";
-import { useRef } from "react";
+
+const LINKEDIN = "https://www.linkedin.com/in/danishteuku/";
 
 const SOCIAL_LINKS = [
-  { label: "GitHub", href: "https://github.com/RKPinata", icon: "↗" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/danishteuku/", icon: "↗" },
+  { label: "LinkedIn", note: "Message me", href: LINKEDIN },
+  { label: "GitHub", note: "See what I'm building", href: "https://github.com/RKPinata" },
 ];
 
 export function Contact() {
-  const formRef = useRef<HTMLFormElement>(null);
+  const [tried, setTried] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    // Placeholder: wire to your backend or service
+    // Placeholder: wire to your backend or service. Until then, say so instead of losing the message.
+    setTried(true);
   };
 
   return (
-    <section id="contact" className="relative min-h-screen py-24 px-6 md:px-12 lg:px-24">
-      <div className="max-w-2xl mx-auto">
-        <SectionReveal className="mb-12">
-          <h2
-            data-reveal
-            className="font-mono text-sm text-[var(--glow-red)] uppercase tracking-widest"
-          >
-            // Contact
-          </h2>
-          <p
-            data-reveal
-            className="text-3xl md:text-4xl font-semibold text-[var(--star-white)] mt-2"
-          >
-            Get in touch
-          </p>
-        </SectionReveal>
-        <SectionReveal>
-          <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
-            <div data-reveal>
-              <GlowInput label="Name" name="name" placeholder="Your name" required />
-            </div>
-            <div data-reveal>
-              <GlowInput
-                label="Email"
-                name="email"
-                type="email"
-                placeholder="you@example.com"
-                required
-              />
-            </div>
-            <div data-reveal>
-              <GlowInput
-                label="Message"
-                name="message"
-                as="textarea"
-                placeholder="Say hello..."
-                rows={4}
-              />
-            </div>
-            <div data-reveal>
-              <button
-                type="submit"
-                className="relative w-full md:w-auto px-8 py-4 font-mono text-sm rounded-lg text-[var(--star-white)] transition-all duration-300 hover:shadow-[0_0_30px_rgba(255,51,51,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--glow-red)] bg-[var(--space-dark)] border border-[var(--glass-border)] hover:border-[var(--glow-red)]"
-              >
-                Send message
-              </button>
-            </div>
-          </form>
-        </SectionReveal>
-        <SectionReveal className="mt-16 pt-12 border-t border-[var(--glass-border)]">
-          <div data-reveal className="flex flex-wrap gap-6">
-            {SOCIAL_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-sm text-[var(--glow-red)]/90 hover:text-[var(--glow-red)] transition-colors flex items-center gap-2"
-              >
-                {link.label}
-                <span className="text-xs">{link.icon}</span>
-              </a>
+    <section id="contact" className="relative px-6 pt-28 pb-36 md:px-12 md:pt-40 md:pb-44 lg:px-24">
+      <SectionReveal className="mx-auto grid max-w-7xl gap-x-16 gap-y-16 lg:grid-cols-2">
+        <div data-reveal>
+          <h2 className="statement">Building something? Tell me about it.</h2>
+          <ul className="mt-10 lg:mt-14">
+            {SOCIAL_LINKS.map(({ label, note, href }) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer" className="contact-link">
+                  <span className="text-lead font-semibold font-stretch-semi-expanded">{label}</span>
+                  <span className="text-copy text-dusk">{note}</span>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+                    <path d="M6 18L18 6M8 6h10v10" />
+                  </svg>
+                </a>
+              </li>
             ))}
+          </ul>
+        </div>
+
+        <form data-reveal onSubmit={handleSubmit} className="space-y-7 lg:pt-2">
+          <GlowInput label="Name" name="name" autoComplete="name" required />
+          <GlowInput label="Email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+          <GlowInput label="Message" name="message" as="textarea" rows={5} required />
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+            <button type="submit" className="send-button">
+              <span>Send message</span>
+            </button>
+            <p role="status" className="max-w-[38ch] text-copy text-rose">
+              {tried && (
+                <>
+                  This form can&apos;t send yet. Please{" "}
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                    message me on LinkedIn
+                  </a>
+                  .
+                </>
+              )}
+            </p>
           </div>
-        </SectionReveal>
-      </div>
+        </form>
+      </SectionReveal>
     </section>
   );
 }

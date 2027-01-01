@@ -177,7 +177,7 @@ export function Hero({ lenisRef }: HeroProps) {
           >
             DANISH
           </motion.h1>
-          <div className="mt-8 flex flex-col items-center gap-x-10 gap-y-2 text-center text-lead font-medium font-stretch-semi-expanded lg:mt-10 lg:flex-row lg:justify-between">
+          <div className="mt-8 flex flex-col items-center gap-x-10 gap-y-2 text-center text-lead font-medium font-stretch-semi-expanded lg:mt-10 lg:px-[0.45vw] lg:flex-row lg:justify-between">
             {[
               { text: "Product frontend engineer", className: "", delay: 0.7 },
               { text: "AI Agents and Workflows at respond.io", className: "text-ember", delay: 0.9 },

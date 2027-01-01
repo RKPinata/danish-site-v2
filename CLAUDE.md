@@ -10,8 +10,7 @@ problem was changing the concept, never doing too much with it.
 - Keep the black and red palette. They like it.
 - Controls should be tasteful: thin lines and quiet lettering, not arcade buttons.
 - No made-up stats. Every cockpit readout is either true or a live instrument.
-- Visuals first. They will correct the copy later, so jobs and projects must
-  stay easy to edit.
+- Jobs and projects must stay easy to edit: `JOBS` and `PROJECTS` in `lib/constants.ts`.
 - Show a preview before going further. Keep token use low.
 - `main` deploys to the live site. Ask before pushing to it.
 
@@ -27,13 +26,23 @@ reverted. Do not bring it back. It is in git history at `e16fe58`.
   later: add them to `PROJECTS` in `lib/constants.ts`. Read a project's README before
   writing about it.
 - **The CV is the source of truth for jobs**: `docs/Muhammad_Danish_Product_Frontend_CV.pdf`.
-  The site's copy has not been updated from it yet.
+  The site leaves out its company figures (user counts, costs, percentages): ask first.
+- **The two internships (UNS Electrical, Doctorate Support Group) were removed** at the owner's
+  request. Do not add them back.
 - **Snappymob ended in Feb 2025**, as the site already says. The owner was fairly
   but not fully sure. The CV says Mar 2025, so leave the site as it is.
 
 Ask the owner:
-- The CV leaves out the two internships the site lists. Keep them?
 - Before putting the CV's company figures, phone number or email on the site itself.
+
+## Look of the page below the cockpit
+- Wild World is for names only: DANISH, company names, the year beside the flight path.
+  Everything else you read is Mona Sans, in three sizes: `statement`, `text-lead`, `text-copy`.
+  JetBrains Mono is only for code and the cockpit's readouts, Space Grotesk only for LAUNCH.
+- Nothing under 16px except code. No small labels above headings, no cards.
+- About, xeno and Contact share the same two columns.
+- Lime belongs to xeno's logo and its calls in the code sample. Use it nowhere else.
+- The design skill `impeccable` is in `.claude/skills`: `/impeccable critique`, `polish` and so on.
 
 ## Where things are
 - `lib/flight.ts`: the shared state of the trip (power, thrust, warp, flash, ship).
@@ -63,7 +72,7 @@ Only colours above 1.0 glow (bloom threshold), which keeps the screen text sharp
   never LAUNCH, or the popup covers the flight.
 
 ## Also worth knowing
-- The contact form does nothing when submitted.
+- The contact form is not connected to anything. Submitting it says so and points to LinkedIn.
 - `public/textures/jupiter.jpg` and `lib/github.ts` are not used anywhere.
 - Smoothness has only been tested with software rendering, never on a real GPU or phone.
 - `pnpm lint` already fails on `scripts/log-dev-url.js`.

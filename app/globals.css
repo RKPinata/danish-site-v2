@@ -34,6 +34,7 @@
   --color-rose: var(--rose);
   --color-dusk: var(--dusk);
   --color-ember: var(--ember);
+  --color-hairline: var(--hairline);
   --font-sans: var(--font-mona-sans);
   --font-mono: var(--font-jetbrains-mono);
   --font-display: var(--font-wild-world);
@@ -178,12 +179,6 @@ body.custom-cursor-active * {
     inset 0 0 20px rgba(255, 51, 51, 0.05);
 }
 
-.glass-panel {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(12px);
-}
-
 /* Boot readout, shown over the cockpit as it wakes up */
 @keyframes boot-line-in {
   0% {
@@ -257,69 +252,133 @@ body.custom-cursor-active * {
 }
 
 /* Code samples: the old way recedes, the new way is lit */
-.project-code {
+.code-sample {
   min-width: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  background: rgba(8, 4, 4, 0.78);
-  color: rgba(255, 241, 238, 0.62);
-  font-family: var(--font-jetbrains-mono), monospace;
-  font-size: 14px;
+  border: 1px solid rgba(255, 150, 135, 0.16);
+  background: rgba(8, 3, 3, 0.8);
+  color: #c9a9a4;
 }
 
-.project-code figcaption {
-  padding: 14px 20px 0;
-  font-size: 12px;
+.code-sample figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 150, 135, 0.16);
+  font-size: 1rem;
 }
 
-.project-code pre {
-  padding: 12px 20px 20px;
+.code-sample pre {
+  padding: 1.25rem 1.5rem 1.5rem;
   overflow-x: auto;
-  font-family: inherit;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: clamp(0.8125rem, 0.75rem + 0.28vw, 1rem);
   line-height: 1.7;
   tab-size: 2;
 }
 
-.project-code code {
+.code-sample pre:focus-visible {
+  outline: 1.5px solid var(--ember);
+}
+
+.code-sample code {
   font-family: inherit;
 }
 
-.project-code.is-highlight {
-  border-color: rgba(255, 106, 85, 0.6);
-  background: rgba(40, 10, 9, 0.78);
+.code-sample.is-highlight {
+  border-color: rgba(255, 106, 85, 0.65);
+  background: rgba(38, 9, 8, 0.86);
   color: #fff1ee;
-  box-shadow: 0 0 70px rgba(255, 51, 51, 0.12);
 }
 
-.project-code.is-highlight figcaption {
-  color: #ff8a7a;
+.code-sample.is-highlight figcaption {
+  border-color: rgba(255, 106, 85, 0.35);
 }
 
-@media (max-width: 1023px) {
-  /* Stacked: lead with the short version */
-  .project-code.is-highlight {
-    order: -1;
-  }
+.code-comment {
+  color: #a87c76;
 }
 
-@media (max-width: 640px) {
-  .project-code {
-    font-size: 12px;
-  }
+/* The lime belongs to xeno's logo, and appears nowhere else */
+.code-xeno {
+  color: #d7f04a;
 }
 
-.project-link {
-  padding: 12px 0;
-  color: #fff1ee;
+.text-link {
+  padding: 0.75rem 0;
+  font-size: var(--text-copy);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 106, 85, 0.6);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-  transition: text-decoration-color 0.3s;
+  text-decoration-color: var(--ember);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.4em;
+  transition: color 0.25s;
 }
 
-.project-link:hover {
-  text-decoration-color: #fff1ee;
+.text-link:hover {
+  color: var(--ember);
+}
+
+.contact-link {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.5fr) 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--hairline);
+  transition: border-color 0.3s;
+}
+
+.contact-link > svg {
+  color: var(--ember);
+  transition: translate 0.35s var(--ease-out-expo);
+}
+
+.contact-link:hover {
+  border-color: var(--ember);
+}
+
+.contact-link:hover > svg {
+  translate: 4px -4px;
+}
+
+:is(.text-link, .contact-link):focus-visible {
+  outline: 1.5px solid var(--ember);
+  outline-offset: 4px;
+}
+
+/* Cut to the same shape as LAUNCH. The outline is the button's own colour showing around a darker face. */
+.send-button {
+  --hex: polygon(0 50%, 1rem 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 1rem 100%);
+  position: relative;
+  padding: 1rem 2.5rem;
+  clip-path: var(--hex);
+  background: var(--ember);
+  font-size: var(--text-copy);
+  font-weight: 600;
+  outline: none;
+  transition: background-color 0.3s;
+}
+
+.send-button::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  clip-path: var(--hex);
+  background: #1c0806;
+  transition: background-color 0.3s;
+}
+
+.send-button > span {
+  position: relative;
+}
+
+.send-button:is(:hover, :focus-visible) {
+  background: #fff1ee;
+}
+
+.send-button:is(:hover, :focus-visible)::before {
+  background: #5a1712;
 }
 
 /* Quiet options in the sky above the sun */
