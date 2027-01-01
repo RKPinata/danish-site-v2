@@ -51,6 +51,9 @@ Ask the owner:
   `controls.ts` the moving parts, `screens.ts` the displays (drawn on canvases).
 - `lib/cockpit.ts`: what the cockpit screens say. Jobs come from `EXPERIENCE`, and
   the current employer is its first entry. It is still written by hand in `Hero.tsx`.
+- `components/sections/WorkHistory.tsx`: the flight through the jobs, drawn from `JOBS`.
+  `lib/hooks/useFlightPath.ts` steers the small ship. Lit and still is the CSS default, so
+  it also works without JavaScript and with Reduce Motion.
 - `components/three/space/`: sun, stars, dust and the warp tunnel.
 - `components/three/CameraRig.tsx`: the pilot's head, in metres, eye at the origin.
 - `components/three/Scene.tsx`: one fixed canvas behind the whole page. It lowers its

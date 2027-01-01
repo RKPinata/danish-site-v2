@@ -2,10 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function useSmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null);
@@ -24,8 +20,6 @@ export function useSmoothScroll() {
       requestAnimationFrame(raf);
     }
     requestAnimationFrame(raf);
-
-    lenis.on("scroll", ScrollTrigger.update);
 
     return () => {
       lenis.destroy();
