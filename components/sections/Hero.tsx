@@ -1,14 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRef, useState, useEffect, useCallback, memo } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { usePointerInput } from "@/lib/hooks/usePointerInput";
 import { useHeroScrollZoom } from "@/lib/hooks/useHeroScrollZoom";
 import { motion, AnimatePresence } from "framer-motion";
-import { CockpitFrame } from "@/components/ui/CockpitFrame";
 import { LaunchButton } from "@/components/ui/LaunchButton";
-
-const MemoizedCockpitFrame = memo(CockpitFrame);
+import { flight } from "@/lib/flight";
 
 const Scene = dynamic(
   () => import("@/components/three/Scene").then((m) => ({ default: m.Scene })),
@@ -50,6 +48,11 @@ export function Hero() {
     const timer = setTimeout(() => setBootDone(true), BOOT_LINES.length * 350 + 600);
     return () => clearTimeout(timer);
   }, [sceneReady]);
+
+  useEffect(() => {
+    flight.power = bootDone ? 1 : 0;
+    flight.thrust = flight.warp = Math.max(introZoom, scrollZoom);
+  }, [bootDone, introZoom, scrollZoom]);
 
   const triggerNudge = () => {
     setShowLaunch(true);
@@ -128,8 +131,7 @@ export function Hero() {
         ref={heroRef}
         className="relative min-h-svh w-full flex flex-col items-center justify-center overflow-hidden"
       >
-        <Scene scrollZoom={scrollZoom} introZoom={introZoom} onReady={handleSceneReady} />
-        <MemoizedCockpitFrame />
+        <Scene onReady={handleSceneReady} />
         <LaunchButton onClick={handleLaunch} visible={showLaunch && !launched} nudge={scrollNudge} />
 
         <AnimatePresence>

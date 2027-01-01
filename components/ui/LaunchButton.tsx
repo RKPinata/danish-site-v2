@@ -80,6 +80,9 @@ export function LaunchButton({ onClick, visible, nudge = false }: LaunchButtonPr
           </filter>
         </defs>
 
+        {/* Solid backing: keeps the label readable when the sun is behind it */}
+        <polygon points={hexPoints} fill="#0a0303" opacity={0.96} />
+
         {/* Hexagon frame with pulsing glow */}
         <motion.polygon
           points={hexPoints}
@@ -188,12 +191,12 @@ export function LaunchButton({ onClick, visible, nudge = false }: LaunchButtonPr
         {/* Status micro-labels */}
         <text
           x={cx}
-          y={cy - R - 6}
+          y={cy - R - 4}
           textAnchor="middle"
-          fontSize="6"
+          fontSize="9"
           fill="#ff3333"
           fontFamily="monospace"
-          opacity={0.35}
+          opacity={0.8}
           letterSpacing="0.15em"
         >
           SYS RDY
@@ -202,10 +205,10 @@ export function LaunchButton({ onClick, visible, nudge = false }: LaunchButtonPr
           x={cx}
           y={cy + R + 10}
           textAnchor="middle"
-          fontSize="6"
+          fontSize="9"
           fill="#ff3333"
           fontFamily="monospace"
-          opacity={0.35}
+          opacity={0.8}
           letterSpacing="0.15em"
         >
           NAV LOCK
