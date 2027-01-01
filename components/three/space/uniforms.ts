@@ -9,6 +9,8 @@ const WARP_STRETCH = 62;
 /** Sky brightness once the ship is gone: behind the title, then behind the sections' text. */
 const TITLE_DIM = 0.6;
 const READING_DIM = 0.2;
+/** Stars go further down than the clouds while reading: at text size they look like stray dots and strokes. */
+const READING_STAR_DIM = 0.045;
 /** Longest step, so a stalled tab does not jump. */
 const MAX_STEP = 0.1;
 
@@ -20,6 +22,7 @@ export const space = {
   uThrust: { value: 0 },
   uStretch: { value: 0 },
   uDim: { value: 1 },
+  uStarDim: { value: 1 },
   /** Sun presence: it is behind us once we have flown through its light. */
   uSun: { value: 1 },
   uResolution: { value: new THREE.Vector2(1, 1) },
@@ -35,7 +38,9 @@ export function updateSpace(delta: number, gl: THREE.WebGLRenderer) {
   space.uThrust.value = thrust;
   space.uStretch.value = 0.02 + thrust * 0.8 + WARP_STRETCH * warp ** 1.5;
   const { lerp } = THREE.MathUtils;
-  space.uDim.value = lerp(lerp(TITLE_DIM, READING_DIM, reading), 1, Math.max(ship, Math.min(1, warp * 2) * (1 - reading)));
+  const lit = Math.max(ship, Math.min(1, warp * 2) * (1 - reading));
+  space.uDim.value = lerp(lerp(TITLE_DIM, READING_DIM, reading), 1, lit);
+  space.uStarDim.value = lerp(lerp(TITLE_DIM, READING_STAR_DIM, reading), 1, lit);
   space.uSun.value = ship;
   gl.getDrawingBufferSize(space.uResolution.value);
   space.uPixelRatio.value = gl.getPixelRatio();

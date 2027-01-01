@@ -43,8 +43,11 @@
   --text-statement--line-height: 1.08;
   --text-lead: clamp(1.25rem, 1.08rem + 0.68vw, 1.625rem);
   --text-lead--line-height: 1.4;
-  --text-copy: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  /* Light letters on black look thinner than they are, so copy is a little heavier and looser than usual */
+  --text-copy: clamp(1.125rem, 1.09rem + 0.15vw, 1.1875rem);
   --text-copy--line-height: 1.65;
+  --text-copy--letter-spacing: 0.01em;
+  --text-copy--font-weight: 450;
 }
 
 html,
@@ -80,6 +83,8 @@ body {
   background: var(--space-black);
   color: var(--star-white);
   font-family: var(--font-mona-sans), system-ui, sans-serif;
+  /* Mona Sans joins "ti" and "tt" into one shape, which is hard to read at text size */
+  font-variant-ligatures: no-common-ligatures;
 }
 
 p,
@@ -326,7 +331,7 @@ body.custom-cursor-active * {
 
 .contact-link {
   display: grid;
-  grid-template-columns: minmax(7.5rem, 0.5fr) 1fr auto;
+  grid-template-columns: minmax(6.5rem, 0.5fr) 1fr auto;
   align-items: center;
   gap: 1rem;
   padding: 1.5rem 0;

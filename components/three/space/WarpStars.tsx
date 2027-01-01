@@ -19,7 +19,7 @@ uniform float uTravel;
 uniform float uStretch;
 uniform float uWarp;
 uniform float uThrust;
-uniform float uDim;
+uniform float uStarDim;
 uniform vec2 uResolution;
 uniform float uPixelRatio;
 attribute vec3 aStar; // x, y, start depth 0..1
@@ -62,7 +62,7 @@ void main(){
   vLength=len/width;
 
   float fade=smoothstep(-${DEPTH.toFixed(1)},-${(DEPTH * 0.72).toFixed(1)},z)*(1.-smoothstep(-5.,-.5,z));
-  vColor=mix(aCalm,aHot*1.9,smoothstep(.1,.7,uWarp))*light*fade*uDim*(1.+uThrust*.5);
+  vColor=mix(aCalm,aHot*1.9,smoothstep(.1,.7,uWarp))*light*fade*uStarDim*(1.+uThrust*.5);
 }`;
 
 const fragmentShader = /* glsl */ `

@@ -12,7 +12,7 @@ const BAND_SHARE = 0.45;
 const vertexShader = /* glsl */ `
 uniform float uTime;
 uniform float uWarp;
-uniform float uDim;
+uniform float uStarDim;
 uniform float uPixelRatio;
 attribute vec3 aColor;
 attribute vec2 aStar; // size in px, twinkle phase
@@ -21,7 +21,7 @@ varying float vSize;
 void main(){
   float twinkle=1.-.28*(.5+.5*sin(uTime*(.6+fract(aStar.y)*1.7)+aStar.y*6.283));
   vSize=aStar.x;
-  vColor=aColor*twinkle*uDim*(1.-smoothstep(.15,.75,uWarp));
+  vColor=aColor*twinkle*uStarDim*(1.-smoothstep(.15,.75,uWarp));
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   // Big stars need room for their glow and spikes
   gl_PointSize=(aStar.x>2.6?aStar.x*5.:max(aStar.x*1.9,1.6))*uPixelRatio;
