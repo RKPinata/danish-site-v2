@@ -482,7 +482,7 @@
 
   .year {
     display: flex;
-    font-size: clamp(2rem, 8.6cqw, 6.75rem);
+    font-size: clamp(2rem, 8.6cqw, 3.5rem);
   }
 }
 
@@ -496,6 +496,10 @@
 
   .track {
     --tick: 108px;
+  }
+
+  .year {
+    font-size: clamp(2rem, 8.6cqw, 6.75rem);
   }
 }
 
@@ -534,7 +538,7 @@
     transition: opacity 0.12s;
   }
 
-  .letter[data-lit]::before {
+  .letter[data-fresh]::before {
     animation: flash 1.1s var(--ease-out-expo);
   }
 
@@ -575,7 +579,7 @@
     stroke: var(--ember);
   }
 
-  .gate[data-lit] .ping {
+  .gate[data-fresh] .ping {
     animation: ping 1.1s var(--ease-out-expo);
   }
 

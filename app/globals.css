@@ -6,14 +6,11 @@
   --background: #000000;
   --foreground: #ffe8e8;
   --space-black: #000000;
-  --space-dark: #1a0a0d;
   --nebula-red: #4e1a1a;
   --nebula-crimson: #691b2d;
   --star-white: #ffe8e8;
   --glow-red: #ff3333;
   --glow-orange: #ff6b35;
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 80, 80, 0.1);
   --vercel-red: #ff0000;
   /* Text on the black sky, brightest first. Ember is the accent: it reads better small than glow-red. */
   --rose: #e8d0cc;
@@ -27,7 +24,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-space-black: var(--space-black);
-  --color-space-dark: var(--space-dark);
   --color-nebula-red: var(--nebula-red);
   --color-nebula-crimson: var(--nebula-crimson);
   --color-star-white: var(--star-white);
@@ -61,6 +57,13 @@ body {
 body,
 main {
   overflow-x: clip;
+}
+
+/* Keeps a focused field clear of the phone navigation */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
 }
 
 ::selection {
@@ -272,11 +275,15 @@ body.custom-cursor-active * {
 
 .code-sample pre {
   padding: 1.25rem 1.5rem 1.5rem;
-  white-space: pre-wrap;
+  overflow-x: auto;
   font-family: var(--font-jetbrains-mono), monospace;
   font-size: clamp(0.875rem, 0.8rem + 0.2vw, 1rem);
   line-height: 1.7;
   tab-size: 2;
+}
+
+.code-sample pre:focus-visible {
+  outline: 1.5px solid var(--ember);
 }
 
 .code-sample code {

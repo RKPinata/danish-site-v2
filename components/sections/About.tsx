@@ -11,8 +11,8 @@ export function About() {
           </h2>
           <div data-reveal className="space-y-5 text-copy text-rose lg:pt-2">
             <p>
-              I plan features with product, backend and QA, build the interface, and stay with it until it&apos;s live and
-              tested. I like doing things the right way. I like getting them shipped even more.
+              I plan features with product, backend and QA, build the interface, and stay with it until it&apos;s tested and
+              live. I like doing things the right way. I like getting them shipped even more.
             </p>
             <p>
               I&apos;ve been doing this since 2023, mostly in Vue and React. Outside work I build xeno, an addon for game

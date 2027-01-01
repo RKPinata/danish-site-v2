@@ -76,7 +76,8 @@ var health := X.state(100)
 
 # health_bar.gd
 func _ready():
-	X.effect(func(): value = enemy.health.value)`,
+	X.effect(func():
+		value = enemy.health.value)`,
       },
     ],
   },
@@ -147,8 +148,8 @@ const JOBS: Job[] = [
         text: "I led core features of MoneyLion's cash advance product with React, Next.js and TypeScript.",
       },
       {
-        title: "Access control",
-        text: "I built the authentication and access control APIs with NestJS and PostgreSQL, and introduced feature flags.",
+        title: "Access and feature flags",
+        text: "I built authentication and access control APIs with NestJS and PostgreSQL, and introduced feature flags.",
       },
     ],
   },

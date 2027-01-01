@@ -64,7 +64,7 @@ function Sample({ label, source, highlight }: { label: string; source: string; h
         <span className="font-semibold">{label}</span>
         <span>{countLines(source)} lines</span>
       </figcaption>
-      <pre>
+      <pre tabIndex={0}>
         <code>
           <Code source={source} />
         </code>

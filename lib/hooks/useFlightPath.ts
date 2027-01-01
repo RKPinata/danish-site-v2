@@ -8,6 +8,8 @@ const TURN_AFTER = 18;
 const FULL_THRUST = 2200;
 /** The ship drifts this share of the screen up while it crosses a name, and back down in the lane. */
 const DRIFT = 0.14;
+/** The ship's usual height on screen, as `--line` in the stylesheet. Steadier than innerHeight, which jumps with a phone's toolbar. */
+const LINE = 0.56;
 /** How far the ship pushes the month ticks aside, in pixels along the lane. */
 const WAKE = 44;
 /** A jump further than this is a link or a reload, not flying: no sparks. */
@@ -143,7 +145,7 @@ export function useFlightPath(trackRef: RefObject<HTMLElement | null>, plan: str
       const lanes = jobs.map(({ lane }) => place(lane));
       height = parseFloat(getComputedStyle(holder).top);
       heatHeight = heat.offsetHeight;
-      const leads = lanes.map(({ top, bottom }) => Math.min(window.innerHeight * DRIFT, (bottom - top) * 0.24));
+      const leads = lanes.map(({ top, bottom }) => Math.min((height / LINE) * DRIFT, (bottom - top) * 0.24));
       legs = [];
       lanes.forEach((lane, i) => {
         const before = lanes[i - 1] ?? { x: base.width - lane.x, bottom: 0 };
@@ -227,6 +229,8 @@ export function useFlightPath(trackRef: RefObject<HTMLElement | null>, plan: str
 
     const update = (now: number) => {
       raf = 0;
+      // Browsers do not always announce a changed Reduce Motion setting
+      if (calm.matches !== (track.dataset.flight === "still")) measure();
       const dt = Math.min(64, then ? now - then : 16);
       const still = calm.matches;
       const before = y;
@@ -248,6 +252,7 @@ export function useFlightPath(trackRef: RefObject<HTMLElement | null>, plan: str
       drift = Math.sign(moved) === Math.sign(drift) ? drift + moved : moved || drift;
       if (Math.abs(drift) > TURN_AFTER) turn = drift < 0 && !still ? 1 : 0;
       turned += (turn - turned) * ease(dt, 130);
+      if (still) turn = turned = thrust = 0;
       const speed = still ? 0 : clamp((Math.abs(moved) / dt) * (1000 / FULL_THRUST));
       thrust += (speed - thrust) * ease(dt, speed > thrust ? 90 : 320);
 
@@ -273,6 +278,8 @@ export function useFlightPath(trackRef: RefObject<HTMLElement | null>, plan: str
           if (lit === lamp.lit) continue;
           lamp.lit = lit;
           lamp.el.toggleAttribute("data-lit", lit);
+          // Lit by the ship just now, not by a reload or a resize: only these flash
+          lamp.el.toggleAttribute("data-fresh", lit && flying);
           if (lit && flying && lamp.sparks) {
             spark(xAt(legs, lamp.at), lamp.at, lamp.sparks, ((headingAt(legs, lamp.at) + 90) * Math.PI) / 180);
           }

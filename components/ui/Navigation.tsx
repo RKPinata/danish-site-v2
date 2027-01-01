@@ -73,7 +73,7 @@ export function Navigation({ activeIndex, onNavigate }: NavigationProps) {
           key={section.id}
           type="button"
           onClick={() => onNavigate(section.id)}
-          className={`min-h-14 px-3 text-base transition-colors outline-none focus-visible:text-white ${
+          className={`min-h-14 px-3 text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ember ${
             activeIndex === i ? "font-semibold text-ember" : "text-rose"
           }`}
           aria-current={activeIndex === i || undefined}
